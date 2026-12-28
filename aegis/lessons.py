@@ -1,0 +1,21 @@
+"""Offline, defensive cybersecurity learning modules."""
+LESSONS = [
+    ("Account security", "Use a unique password for each account and enable multifactor authentication. A password manager can help with organization. Never share recovery codes.",
+     "Which action most reduces the impact of a password reuse incident?", ["Reuse a familiar password", "Use unique passwords", "Disable account alerts"], 1,
+     "Unique passwords reduce the chance that a breach of one account compromises others."),
+    ("Recognizing phishing", "Unexpected urgency, unfamiliar sender domains, and requests for passwords are warning signs. Verify requests using a trusted contact method rather than a link in the message.",
+     "An unexpected message asks for your login code. What is safest?", ["Reply with the code", "Forward the code", "Verify independently; do not share the code"], 2,
+     "Independent verification avoids trusting a potentially deceptive message."),
+    ("Software updates", "Updates commonly resolve security weaknesses. Obtain updates through official channels, and keep operating systems, browsers, and applications current.",
+     "Where should you get a software update?", ["Official update mechanism", "Random message attachment", "Unverified download mirror"], 0,
+     "Official update mechanisms are generally more trustworthy than unknown downloads."),
+    ("Backups and recovery", "A backup strategy includes multiple copies, at least one separate from your everyday device, and occasional checks that restoration works.",
+     "What proves a backup is useful?", ["Its file name", "A successful restore test", "The number of desktop shortcuts"], 1,
+     "Restoration tests confirm that your data can actually be recovered."),
+    ("Permission and ethics", "Security testing requires explicit permission and a defined scope. Practice on your own code or purpose-built educational environments where the rules allow it.",
+     "What should come before testing a system?", ["Explicit authorization and scope", "A guess that it's okay", "An anonymous account"], 0,
+     "Authorization and scope protect both the tester and the system owner."),
+    ("Incident response", "If you suspect an account compromise, use a trusted device to review account activity, contact the service's official support, and follow its recovery guidance.",
+     "Where should you seek help for a suspected account compromise?", ["An unknown direct message", "An unsolicited recovery service", "Official service support"], 2,
+     "Official support can help you follow verified recovery steps."),
+]
