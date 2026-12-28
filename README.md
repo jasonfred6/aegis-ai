@@ -1,38 +1,125 @@
-# AEGIS AI · 0.2.0
+<p align="center">
+  <img src="assets/banner.svg" alt="AEGIS AI — defensive security, Python, and local AI" width="100%">
+</p>
 
-A desktop study space for defensive cybersecurity and Python. Work through a fictional incident, write down what the evidence supports, then ask a local model for a hint. The practice material and notebook work without a model.
+<p align="center">
+  <strong>Learn to reason through security incidents, one exercise at a time.</strong>
+</p>
 
-## Start on Windows
+<p align="center">
+  <a href="https://github.com/jasonfred6/aegis-ai/tags">Version 0.2.0</a> ·
+  <a href="LICENSE">MIT License</a> ·
+  <a href="https://github.com/jasonfred6/aegis-ai/actions/workflows/tests.yml">Windows tests</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
 
-1. Extract the entire source archive to a folder. Use Python 3.11+ with Tkinter and SQLite. No pip packages are required.
-2. Double-click **run-aegis.bat**, or open PowerShell in this folder and run `python -m aegis`.
-3. Open **Practice** and try **The sign-in alert** under **Cases**. Choose an answer and use the explanation to check your reasoning.
-4. For chat, start [Ollama](https://ollama.com/) and run `ollama list` in PowerShell. If you need a local chat model, one option is `ollama pull llama3.2:3b`. Review its licence and download size first. Choose **Refresh** in AEGIS and select a downloaded chat model.
+AEGIS AI is a Windows desktop learning workspace for beginners studying defensive cybersecurity and Python. Investigate fictional evidence, check your conclusions, and keep a personal learning notebook. An optional local Ollama model can help explain concepts or coach you through a question.
 
-## How to study
+## What's inside
 
-- **Tutor** offers Security coach, Python tutor and Learning. Pick a mode before sending the first message. Use Ctrl+Enter to send, Enter for a new line, Esc to stop, and Ctrl+N for a new chat. The first words can take time while Ollama loads the model. You can use Practice in the meantime.
-- **Practice** includes six introductory lessons and eight fictional investigations. Continue opens the first unfinished exercise. A correct answer marks it passed. Repeat attempts count as answers, not additional passes.
-- **Ask coach** fills a new draft with the scenario and question. It does not include your notes or automatically submit the draft. The local model may still give away the answer.
-- **Review** lists attempted exercises and saved notes, showing unfinished work first. Save explicitly, navigate away or close normally to save. Export creates an unencrypted text file containing notes only. Keep it outside the repository.
-- **History** searches chat titles. Use Chats in a narrow window. Rename, delete or reopen a conversation. Copy reply copies the last completed answer.
+| Workspace | What you can do |
+| --- | --- |
+| **Tutor** | Chat with Security coach, Python tutor or Learning mode. See output as it arrives, stop or retry a reply and search saved chat titles. |
+| **Practice** | Work through **14 exercises**: six foundation lessons and eight fictional investigations covering identity, phishing, access control, recovery, privacy, log analysis, device safety and incident response. |
+| **Review** | Reopen attempted exercises, review saved observations and export personal notes as plain text. |
+
+Practice and Review work without an AI model. AEGIS has no command runner, network scanner or browser integration.
+
+## Quick start on Windows
+
+### 1. Get the project
+
+- Install [Python](https://www.python.org/downloads/windows/) 3.11 or later with Tkinter and SQLite (included in the standard Windows installer). Enable the option to add Python to PATH.
+- Open the green **Code** menu on this repository and choose **Download ZIP**, or clone with Git:
+
+```powershell
+git clone https://github.com/jasonfred6/aegis-ai.git
+cd aegis-ai
+```
+
+If you downloaded a ZIP, extract it and open the extracted folder. No pip packages are required.
+
+### 2. Launch AEGIS
+
+Double-click `run-aegis.bat`, or open PowerShell in the project folder and run:
+
+```powershell
+python -m aegis
+```
+
+Select **Practice → Cases → The sign-in alert** for your first investigation. Read the evidence, choose a conclusion, review the explanation and save a note.
+
+### 3. Enable local AI (optional)
+
+Install and start [Ollama](https://ollama.com/download/windows). List models already on your computer:
+
+```powershell
+ollama list
+```
+
+If you do not have a chat model, one option is:
+
+```powershell
+ollama pull llama3.2:3b
+```
+
+Review the model's licence and download size first. Return to AEGIS, click **Refresh**, choose a downloaded model and select a learning mode before sending your first message. The first response can take time while the model loads. No paid API key is required for a downloaded local model.
+
+## A guided learning session
+
+1. Start a foundation lesson or fictional case in **Practice**.
+2. Make your own observation before choosing an answer.
+3. Use the hint or feedback, then retry if needed.
+4. Record your reasoning in Field notes and save.
+5. Use **Ask coach** to prepare a draft question about the case in Tutor. Your private field notes are not included automatically.
+6. Return to **Review** to revisit unfinished exercises.
+
+See the [learner guide](docs/learning.md) for suggested starting sequences and keyboard shortcuts.
 
 ## Troubleshooting
 
-If the tutor is unavailable, check that Ollama is running and that a downloaded chat model appears in `ollama list`. Click Refresh. AEGIS uses 127.0.0.1 on port 11434. A custom Ollama address is not supported. For slow responses, try a smaller installed model or a shorter chat. Streaming improves feedback but does not speed up inference. Stop discards the incomplete reply. Retry reuses the last unanswered question. The service may continue processing briefly after Stop.
+| Problem | Try this |
+| --- | --- |
+| App does not start | Run `python --version` and `python -m tkinter` to verify your Python installation. |
+| No model appears | Check that Ollama is running, run `ollama list`, then click Refresh. |
+| Model is slow | Allow time for the first load, shorten the conversation or choose a smaller downloaded model. Streaming improves feedback, not inference speed. |
+| Reply stops or fails | Stop discards an incomplete answer. Retry reuses the last unanswered question. Ollama may continue briefly after Stop. |
+| Window feels crowded | Enlarge the window. Use Chats to open history in a narrow layout. |
 
-If the launcher fails, run `python --version` and `python -m tkinter` to check the installation. If the model or mode controls look small, enlarge the window. Only Windows has been targeted for this release.
+## Privacy and learning limits
 
-## Privacy and limits
-
-AEGIS uses the same local database as v0.1 and adds progress and settings tables. On Windows this is `%LOCALAPPDATA%\AEGIS AI\conversations.sqlite3`. Close AEGIS before backing up that file. Chat history, titles and notes are **unencrypted**. Keep passwords, real incident records and personal information out. Deletion is not secure erasure.
-
-The client bypasses proxies, rejects redirects and excludes known cloud tags and remote model metadata. Ollama itself controls model execution. Use a trusted downloaded model and check your service configuration. Chat includes up to 30 recent messages within a 16,000-character history budget. Models may truncate earlier or answer incorrectly. Coach prompts are guidance, not guaranteed filtering. The application has no command runner, scanner, or browser integration. Code examples are displayed as text.
+- Data is stored locally in `%LOCALAPPDATA%\AEGIS AI\conversations.sqlite3` on Windows. Conversations, titles and notes are **unencrypted**. Close AEGIS before backing up the database. Deleting a conversation does not guarantee secure erasure.
+- The chat client uses Ollama at `127.0.0.1:11434`, bypasses proxies and rejects redirects. It filters known cloud model tags and remote metadata; Ollama itself controls execution, so confirm the service configuration and use a trusted downloaded model.
+- Chat includes up to 30 recent messages within a 16,000-character history budget. Models may truncate context or produce inaccurate answers. Coaching prompts are not a guaranteed safety filter. Do not submit credentials, real incident records or personal data.
+- Training examples use fictional records and focus on defensive reasoning. Only practice security activities within systems and environments for which you have explicit authorization. Code examples are displayed as text.
 
 ## Development
 
-Run `python -m unittest discover -s tests -v` from the project root. The tests use synthetic chat responses and temporary databases. GUI tests need a working Tk display and skip if unavailable. Before publishing, test a real model, stop and retry a reply, and reopen one saved exercise. See [contribution guidelines](CONTRIBUTING.md), [security policy](SECURITY.md) and [changes](CHANGELOG.md).
+```powershell
+python -m unittest discover -s tests -v
+```
 
-Reference material: [Ollama chat API](https://docs.ollama.com/api/chat), [Ollama streaming](https://docs.ollama.com/api/streaming), [CISA Secure Our World](https://www.cisa.gov/secure-our-world).
+The test suite uses synthetic model responses and temporary databases. GUI tests require a working Tk display and may skip when it is unavailable. See current [CI runs](https://github.com/jasonfred6/aegis-ai/actions/workflows/tests.yml) for results; live model behavior also needs a manual check.
 
-MIT licence. See [LICENSE](LICENSE). Model weights are not included and have their own licences.
+```text
+aegis/      Desktop UI, local model client, storage and exercises
+tests/      Unit and GUI regression checks
+assets/     Project logo and banner
+docs/       Learning and brand guidance
+.github/    CI, issue templates and pull request checklist
+```
+
+## Help improve AEGIS
+
+Found a problem or have an idea? [Open an issue](https://github.com/jasonfred6/aegis-ai/issues/new/choose) using the appropriate template. Contributions to documentation, accessibility, testing and fictional learning scenarios are welcome.
+
+- [Contributing](CONTRIBUTING.md)
+- [Development roadmap](ROADMAP.md)
+- [Security reporting](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [Brand assets](docs/branding.md)
+
+AEGIS is available under the [MIT License](LICENSE). Model weights are not bundled and have their own licences.
+
+References: [Ollama API](https://docs.ollama.com/api/chat), [Ollama streaming](https://docs.ollama.com/api/streaming), [CISA Secure Our World](https://www.cisa.gov/secure-our-world).
+

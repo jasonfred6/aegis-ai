@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title desc">
+  <title id="title">AEGIS AI shield</title><desc id="desc">A mint geometric letter A inside a navy shield.</desc>
+  <defs><linearGradient id="fill" x2="0.8" y2="1"><stop stop-color="#183D43"/><stop offset="1" stop-color="#0C121D"/></linearGradient></defs>
+  <rect x="4" y="4" width="248" height="248" rx="54" fill="#0C121D"/>
+  <path d="M128 34 204 65 198 141Q192 191 128 226Q64 191 58 141L52 65Z" fill="url(#fill)" stroke="#61E4C3" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M90 163 128 81 166 163M104 137H152" fill="none" stroke="#61E4C3" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 201V187" stroke="#9ABFFF" stroke-width="4" stroke-linecap="round"/>
+</svg>

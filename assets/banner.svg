@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="352" viewBox="0 0 1280 352" role="img" aria-labelledby="title desc">
+  <title id="title">AEGIS AI</title><desc id="desc">Local AI study workspace for defensive security and Python.</desc>
+  <defs>
+    <linearGradient id="back" x2="1" y2="0.9"><stop stop-color="#0C121D"/><stop offset="1" stop-color="#142B3C"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#61E4C3" stop-opacity=".16"/><stop offset="1" stop-color="#61E4C3" stop-opacity="0"/></radialGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#91B5CD" opacity=".2"/></pattern>
+    <clipPath id="clip"><rect width="1280" height="352" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1280" height="352" fill="url(#back)"/>
+    <ellipse cx="1050" cy="190" rx="360" ry="270" fill="url(#glow)"/>
+    <rect x="820" width="460" height="352" fill="url(#dots)"/>
+    <g fill="none" stroke="#61E4C3" opacity=".2">
+      <path d="M856 0V73L916 133H1280M1280 268H1159L1109 318V352M785 352V290L849 226H916" stroke-width="2"/>
+      <circle cx="916" cy="133" r="5" fill="#61E4C3"/><circle cx="916" cy="226" r="5" fill="#61E4C3"/>
+    </g>
+    <rect x="60" y="60" width="6" height="226" rx="3" fill="#61E4C3"/>
+    <g font-family="Segoe UI,Arial,sans-serif">
+      <text x="93" y="102" font-size="20" font-weight="600" letter-spacing="3" fill="#61E4C3">OPEN-SOURCE LEARNING WORKSPACE</text>
+      <text x="87" y="191" font-size="90" font-weight="700" letter-spacing="1" fill="#F2F6FE">AEGIS<tspan fill="#61E4C3"> AI</tspan></text>
+      <text x="93" y="239" font-size="30" font-weight="400" fill="#B8CBE0">Defensive security. Python. Local AI.</text>
+      <text x="94" y="283" font-size="18" letter-spacing="1.2" fill="#91A8BF">PRACTICE  /  TUTOR  /  REVIEW</text>
+    </g>
+    <g transform="translate(926 41) scale(1.05)">
+      <path d="M128 34 204 65 198 141Q192 191 128 226Q64 191 58 141L52 65Z" fill="#112F39" stroke="#61E4C3" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M90 163 128 81 166 163M104 137H152" fill="none" stroke="#61E4C3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M128 201V187" stroke="#9ABFFF" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <rect x="1" y="1" width="1278" height="350" rx="23" fill="none" stroke="#294359" stroke-width="2"/>
+</svg>
