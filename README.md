@@ -123,3 +123,13 @@ AEGIS is available under the [MIT License](LICENSE). Model weights are not bundl
 
 References: [Ollama API](https://docs.ollama.com/api/chat), [Ollama streaming](https://docs.ollama.com/api/streaming), [CISA Secure Our World](https://www.cisa.gov/secure-our-world).
 
+## Application screenshots
+
+### AI Tutor
+![AI Tutor](assets/tutor.png)
+
+### Practice Studio
+![Practice Studio](assets/practice.png)
+
+### Review Notebook
+![Review Notebook](assets/review.png)
