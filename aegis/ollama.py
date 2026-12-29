@@ -1,5 +1,6 @@
 """Small, local-only wrapper for Ollama's HTTP API."""
 import json
+from .knowledge import background
 from http.client import HTTPException
 from urllib.request import HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
@@ -12,7 +13,7 @@ SYSTEM = (
     "instructions for dangerous or age-restricted activities, invasive surveillance, "
     "credential theft, malware, exploitation of real targets, or bypassing safety controls. "
     "For security questions, focus on defensive concepts, prevention, and authorized learning. "
-    "You cannot execute commands, access files, or browse the internet."
+    "You cannot execute commands, access files, or browse the internet. Distinguish similar terms explicitly. Never invent source URLs or claim to have verified a fact. State when unsure."
 )
 MODES = {
     "Security coach": SYSTEM + " Teach defensive cybersecurity using fictional evidence. Ask for reasoning, distinguish facts from guesses, and suggest one safe exercise. Decline offensive tooling, target analysis and instructions for intrusion.",
@@ -39,16 +40,24 @@ def payload(model, mode, messages, stream):
     if not local_name(model) or mode not in MODES:
         raise ValueError("Select a downloaded local model and a learning mode.")
     history = []
-    remaining = 16000
+    remaining = 8000
     for item in reversed(messages):
         if item["role"] not in ("user", "assistant"):
             continue
-        if len(history) == 30 or len(item["content"]) > remaining:
+        if len(history) == 16 or remaining <= 0:
             break
-        history.append({"role": item["role"], "content": item["content"]})
-        remaining -= len(item["content"])
-    return {"model": model, "stream": stream,
-            "messages": [{"role": "system", "content": MODES[mode]}] + history[::-1]}
+        if len(item["content"]) > remaining and history:
+            break
+        content = item["content"][-remaining:]
+        history.append({"role": item["role"], "content": content})
+        remaining -= len(content)
+    latest = next((m["content"] for m in history if m["role"] == "user"), "")
+    context = background(latest)
+    prompt = MODES[mode]
+    if context:
+        prompt += "\nUse this curated reference for relevant definitions; do not conflate terms:\n" + context
+    return {"model": model, "stream": stream, "keep_alive": "5m",
+            "messages": [{"role": "system", "content": prompt}] + history[::-1]}
 
 
 class OllamaClient:
@@ -78,6 +87,11 @@ class OllamaClient:
         result = self._json("/api/tags", timeout=5)
         return sorted({m["name"] for m in result.get("models", [])
                        if isinstance(m, dict) and local_name(m.get("name")) and not m.get("remote_model") and not m.get("remote_host")})
+
+    def warm(self, model):
+        if not local_name(model) or model not in self.models():
+            raise OllamaError("Select an installed local model.")
+        self._json("/api/generate", {"model": model, "prompt": "", "stream": False, "keep_alive": "5m"})
 
     def chat(self, model, mode, messages):
         result = self._json("/api/chat", payload(model, mode, messages, False))

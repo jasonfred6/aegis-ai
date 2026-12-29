@@ -40,8 +40,10 @@ class Streaming(unittest.TestCase):
             self.assertEqual(c.models(),["test:3b"])
         with self.assertRaises(ValueError):
             payload("a:cloud","Security coach",[],True)
-        messages=[{"role":"user","content":"x"*1000} for _ in range(40)]
-        self.assertEqual(len(payload("demo","Learning",messages,True)["messages"]),17)
+        messages = [{"role": "user", "content": "x"*1000} for _ in range(40)]
+        self.assertEqual(len(payload("demo","Learning",messages,True)["messages"]),9)
+        short_messages = [{"role": "user", "content": "hello"} for _ in range(40)]
+        self.assertEqual(len(payload("demo","Learning",short_messages,True)["messages"]),17)
 
     def test_legacy_storage(self):
         with tempfile.TemporaryDirectory() as d:

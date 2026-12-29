@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="aegis-token" content="__AEGIS_TOKEN__"><title>AEGIS Learning Studio</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <button class="brand" data-page="home" aria-label="AEGIS home"><img src="/favicon.svg" alt=""><span><strong>AEGIS<span class="brand-dot">.</span></strong><small>LEARNING STUDIO</small></span></button>
+    <div id="navigation" class="navigation"></div>
+    <div class="sidebar-bottom"><div class="local-card"><span class="status-light online"></span><div><strong>Local workspace</strong><small>Progress stays on this device</small></div></div><button class="nav-item" data-action="settings" title="Settings"><span class="nav-icon" id="settings-icon"></span><span>Settings &amp; backup</span></button><button class="nav-item" data-action="quit"><span class="nav-icon" id="quit-icon"></span><span>Quit AEGIS</span></button></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="row"><button class="icon-button menu-toggle" data-action="menu" aria-label="Toggle navigation" id="menu-icon"></button><div id="breadcrumb" class="breadcrumb">Workspace <span>/</span> Overview</div></div><div class="row"><button class="search-button" data-action="search"><span id="search-icon"></span><span class="search-label">Search anything</span><kbd>Ctrl K</kbd></button><button class="local-indicator" data-action="model-status" title="Check local model connection"><span class="status-light" id="model-light"></span><span id="model-status">Checking AI…</span></button></div></header>
+    <main id="main" class="main" tabindex="-1"><div class="loading"><div class="spinner"></div><p>Opening your workspace…</p></div></main>
+  </div>
+</div><dialog id="modal" class="modal"><div id="modal-inner"></div></dialog><div id="toast" role="status" aria-live="polite" class="toast"></div>
+</body></html>

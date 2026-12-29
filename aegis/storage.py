@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
 import os
+from uuid import uuid4
+from contextlib import closing
 
 def default_db():
     root = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share"))
@@ -11,6 +13,7 @@ def default_db():
 class Store:
     def __init__(self, path=None):
         path = Path(path or default_db())
+        self.path=path.resolve()
         path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
@@ -27,6 +30,11 @@ class Store:
                 role TEXT NOT NULL CHECK(role IN ('user', 'assistant')),
                 content TEXT NOT NULL,
                 FOREIGN KEY(conversation_id) REFERENCES conversations(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS feedback (
+                id INTEGER PRIMARY KEY, message_id INTEGER NOT NULL UNIQUE,
+                category TEXT NOT NULL, comment TEXT NOT NULL, created TEXT NOT NULL,
+                FOREIGN KEY(message_id) REFERENCES messages(id) ON DELETE CASCADE
             );
         """)
 
@@ -47,7 +55,7 @@ class Store:
 
     def messages(self, conversation_id):
         return [dict(r) for r in self.db.execute(
-            "SELECT role, content FROM messages WHERE conversation_id=? ORDER BY id",
+            "SELECT id AS message_id, role, content FROM messages WHERE conversation_id=? ORDER BY id",
             (conversation_id,))]
 
     def add(self, conversation_id, role, content):
@@ -58,10 +66,11 @@ class Store:
                 title = " ".join(content.split())
                 self.db.execute("UPDATE conversations SET title=? WHERE id=?",
                                 (title[:72], conversation_id))
-            self.db.execute("INSERT INTO messages(conversation_id,role,content) VALUES(?,?,?)",
+            cur=self.db.execute("INSERT INTO messages(conversation_id,role,content) VALUES(?,?,?)",
                             (conversation_id, role, content))
             self.db.execute("UPDATE conversations SET updated=? WHERE id=?",
                             (self.now(), conversation_id))
+            return cur.lastrowid
 
     def delete(self, conversation_id):
         with self.db:
@@ -95,3 +104,25 @@ class Store:
     def progress(self):
         return {r["topic"]: dict(r) for r in self.db.execute("SELECT * FROM practice")}
 
+
+    def report(self,message_id,category,comment):
+        with self.db:
+            self.db.execute("""INSERT INTO feedback(message_id,category,comment,created)
+                VALUES(?,?,?,?) ON CONFLICT(message_id) DO UPDATE SET
+                category=excluded.category,comment=excluded.comment,created=excluded.created""",
+                (message_id,category,comment,self.now()))
+
+    def reports(self):
+        return [dict(r) for r in self.db.execute("""
+            SELECT f.message_id, f.category, f.comment, f.created, m.conversation_id
+            FROM feedback f JOIN messages m ON m.id=f.message_id ORDER BY f.created DESC
+        """)]
+
+def backup_workspace(store):
+    """Create a unique full SQLite snapshot, never overwrite an existing file."""
+    folder=store.path.parent/"backups"
+    folder.mkdir(exist_ok=True)
+    target=folder/("aegis-"+datetime.now().strftime("%Y%m%d-%H%M%S")+"-"+uuid4().hex[:8]+".sqlite3")
+    with closing(sqlite3.connect(target)) as dst:
+        store.db.backup(dst)
+    return target
