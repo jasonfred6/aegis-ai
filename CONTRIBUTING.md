@@ -18,7 +18,7 @@ cd aegis-ai
 git switch -c docs/improve-learning-guide
 ```
 
-Use Python 3.11+ with Tkinter and SQLite. Ollama is optional for offline exercises and automated tests. Run:
+Use Python 3.11+ with SQLite and a modern browser. Ollama is optional for offline exercises and automated tests. Run:
 
 ```powershell
 python -m aegis
@@ -39,4 +39,5 @@ Add or update tests for behavior changes. For UI changes, verify the layout at s
 Submit a focused pull request with the relevant issue linked. A maintainer can review it, ask for changes and decide when it fits the roadmap. Be constructive and respectful.
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting. Do not report sensitive details in public issues.
+
 

@@ -1,13 +1,37 @@
 # Changelog
 
-## 0.2.0 · Release candidate
+## 2.0.0
 
-- Reorganized the desktop UI into Tutor, Practice and Review with collapsible history on compact displays.
-- Added streamed Ollama output, elapsed time, stop and retry, title search, rename, copy and model preference.
-- Added eight fictional investigations, six foundation lessons, exercise progress, notes, export and a coaching handoff.
-- Kept the v0.1 chat schema and added separate local study tables.
-- Added regression tests for streams, recovery, old conversations and practice navigation.
+- Promote RC2 after the maintainer reported passing six local acceptance checks.
+- No runtime changes beyond version metadata; broader validation remains documented in TESTING.md.
 
-## 0.1.0 · Initial prototype
+## 2.0.0-rc.2
 
-Desktop chat, Python tutor, six offline quizzes, local history and responsive composer.
+- Optional local model preload and shorter recent conversation context.
+- Improved mentor formatting, code copying, and generation status.
+- Return to lesson restores scroll position and unsaved note text during the session.
+- Live Windows/Ollama and browser acceptance remain pending.
+
+## 2.0.0-rc.1
+
+- Preserved the Learning Studio interface and curriculum.
+- Added local AI setup, stored model choice, privately flagged answers and workspace settings.
+- Expanded curated comparisons and improved draft and quiz navigation handling.
+- Added script-based per-user Windows setup, full local backups and recovery.
+- Added release regression tests, contribution checks and acceptance documentation.
+- Live Windows/Ollama acceptance remains pending.
+
+
+## 2.0 preview
+
+- Replaced the original Tkinter presentation in this separate preview with an
+  original responsive local web interface launched in a desktop-style app window.
+- Added clear course entry points, lesson guidance, interactive diagrams, examples
+  and immediate quiz feedback.
+- Integrated a restricted beginner Python console, conceptual networking lab,
+  fictional evidence investigations and consolidated progress.
+- Preserved SQLite learning state and local Ollama integration, added a reference
+  mode and topic-specific guidance.
+- Added regression tests and preview validation documentation.
+
+Initial preview; live Windows/Ollama acceptance checks remain pending.

@@ -1,45 +1,34 @@
-# AEGIS AI roadmap
+# Roadmap
 
-The project prioritizes reliable learning, clear feedback and privacy-conscious defaults. This is a proposed sequence of work, not a promised release calendar. Maintainers may re-prioritize after real user feedback.
+## 2.0 preview — implemented
 
-## Shipped in v0.2.0
+- Cohesive learning dashboard and two learning paths.
+- Explanations before knowledge checks, interactive practice and resuming progress.
+- Python Studio, simulated network lab and fictional evidence investigations.
+- Local AI mentor, curated reference library, notebook and saved progress.
+- Local-only standard-library service and tests.
 
-- [x] Windows Tkinter desktop UI
-- [x] Optional local Ollama tutor with streaming, stop and retry
-- [x] Six lessons and eight fictional investigations
-- [x] Saved chat history, exercise progress and field notes
-- [x] Plain-text note export
-- [x] Unit and GUI regression tests, Windows CI workflow
+## 2.0.0-rc.1 — implemented
 
-## Next: reliability and onboarding
+- Setup dialog, persistent model preference and local answer feedback.
+- Windows script-based per-user installation, backup and recovery.
+- Expanded curated definitions, input/draft fixes and regression checks.
 
-- [ ] Ask volunteer learners to try the setup guide and report specific blockers. Update the documentation from their feedback.
-- [ ] Add a manual release smoke-test checklist covering installation, model selection, stop/retry and persistence.
-- [ ] Improve model/offline failure messages and cover more error paths in tests.
-- [ ] Document minimum practical hardware expectations based on measured results; avoid promising response speeds.
-- [ ] Capture real, sanitized screenshots of Tutor, Practice and Review.
+## Before a stable 2.0 release
 
-**Ready to release when:** identified critical regressions are fixed, the test workflow passes, and a clean Windows setup and real-model chat have been manually checked.
+- Test the live launch and real Ollama streaming across representative Windows PCs.
+- Verify high-DPI layouts, keyboard-only operation, and correction of reported bugs.
+- Review lessons against authoritative documentation and gather genuine feedback.
+- Document supported models without promises about their reliability.
 
-## Then: learning and accessibility
+## Later milestones — planned, not implemented
 
-- [ ] Expand fictional, defensive cases with progressively harder evidence and actionable explanations.
-- [ ] Add lesson navigation improvements and clearer progress summaries.
-- [ ] Audit keyboard-only navigation, contrast and high-DPI layout. Test fixes at multiple window sizes.
-- [ ] Explore optional local storage protection and explain migration risks before implementation.
-- [ ] Evaluate model compatibility with documented manual tests, including low-resource computers.
+- More reviewed intermediate defensive coursework and progressively richer
+  fictional simulations.
+- Spaced repetition, review queues and additional worked coding examples.
+- Additional accessibility settings, optional export/import of learner progress.
+- Signed or otherwise verifiable distribution and a simpler installation flow.
+- Broader test coverage and optional platform ports.
 
-**Ready to release when:** new content has been reviewed for correctness, existing databases remain readable, and the relevant tests and accessibility checks pass.
-
-## Later: evaluate from demand
-
-- [ ] Consider signed or reproducible Windows packaging and simpler update tooling.
-- [ ] Investigate additional operating systems if contributors can test and maintain them.
-- [ ] Consider an optional local-only lesson format that educators can contribute and review.
-
-These items are exploratory. No dates or implementation commitments are implied.
-
-## How to participate
-
-Open an [issue](https://github.com/jasonfred6/aegis-ai/issues/new/choose), describe a real learning or usability problem, and link a reproducible example if you can. Labeling and milestone decisions should reflect actual work. Do not add public usage counters, performance claims or testimonials without evidence.
-
+Prioritize clarity, correctness, reliable installation and actual learner feedback
+over adding features solely to increase a version number.
