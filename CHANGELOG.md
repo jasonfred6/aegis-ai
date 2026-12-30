@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0-preview.1
+
+- Added a ten-level skill map, optional plan, field guides, daily goals and review schedule.
+- Added ten simulations including Operation Midnight, a five-chapter gallery mystery.
+- Connected existing course progress to checkpoints, XP, badges and a printable record.
+- Added offline tutor introductions, opt-in model context and Python practice checks.
+- Added a Windows x64 offline setup builder with a pinned embedded Python runtime.
+
+
 ## 2.1.0-preview.1
 
 - Added one-use browser launch, local service limits, clearer data controls and a privacy guide.

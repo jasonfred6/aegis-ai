@@ -13,7 +13,7 @@ import threading
 import webbrowser
 
 from .access import Access, matches
-from . import academy
+from . import academy, journey
 from .curriculum import GUIDES
 from .knowledge import REFERENCES, reference_answer, normalize
 from .practice import ITEMS, TICKET, ticket_feedback
@@ -44,7 +44,7 @@ def catalog():
         cases.append({"id":title,"title":title,"area":area,"body":cleaned(body),
                       "evidence":cleaned(evidence),"question":question,"options":choices,"hint":hint})
     tasks=[{k:v for k,v in c.items() if k!="expected"} for c in CHALLENGES]
-    return {"version":__version__,"lessons":lessons,"cases":cases,"studio":tasks,
+    return {"version":__version__,"journey":journey.catalog(),"lessons":lessons,"cases":cases,"studio":tasks,
             "references":[{"title":t,"body":b,"sources":s.splitlines()} for t,b,s in REFERENCES]}
 
 def state(db):
@@ -59,7 +59,7 @@ def state(db):
         if item is None or item.path!=p or progress.get(academy.key(item),{}).get("passed"):
             item=academy.next_lesson(progress,p)
         resume[p]=item.id if item else None
-    return {"progress":progress,"path":path,"resume":resume,
+    return {"progress":progress,"journey":journey.snapshot(db, progress),"path":path,"resume":resume,
             "onboarded":db.get("v2:onboarded","")=="1",
             "notes":[{"id":key,"text":db.get("note:"+key)} for key in sorted(NOTE_KEYS) if db.get("note:"+key).strip()],
             "conversations":db.list(),"model":db.get("v2:model",""),"reports":db.reports()}
@@ -185,10 +185,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({"error":"Local access only."},403)
         url=urlsplit(self.path)
         path=url.path
-        assets={"/":"index.html","/app.js":"app.js","/styles.css":"styles.css","/favicon.svg":"favicon.svg"}
+        assets={"/journey.js":"journey.js","/journey.css":"journey.css","/":"index.html","/app.js":"app.js","/styles.css":"styles.css","/favicon.svg":"favicon.svg"}
         if path in assets:
             raw=(WEB/assets[path]).read_bytes()
-            mime={"/":"text/html; charset=utf-8","/app.js":"text/javascript; charset=utf-8",
+            mime={"/journey.js":"text/javascript; charset=utf-8","/journey.css":"text/css; charset=utf-8",
+                  "/":"text/html; charset=utf-8","/app.js":"text/javascript; charset=utf-8",
                   "/styles.css":"text/css; charset=utf-8","/favicon.svg":"image/svg+xml"}[path]
             self.headers_base(mime,len(raw))
             return self.wfile.write(raw)
@@ -267,6 +268,9 @@ class Handler(BaseHTTPRequestHandler):
                 return
             db=self.server.store()
             try:
+                if path=="/api/journey":
+                    result = journey.update(db, data)
+                    return self.reply({**result, "state": state(db)})
                 if path=="/api/model":
                     model=valid_text(data.get("model"),128,True)
                     if model and (not local_name(model) or model not in self.server.client.models()):
@@ -334,7 +338,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("Unknown challenge.")
                     code=valid_text(data.get("code"),6000,True)
                     db.put("v2:studio:"+task,code)
-                    result=run(code, require_loop=task=="loops" and data.get("check") is True)
+                    result=run(code, exercise=task if data.get("check") is True else None)
                     if data.get("check") is True:
                         passed=result["ok"] and result["output"].rstrip("\n")==CHALLENGE_MAP[task]["expected"].rstrip("\n")
                         db.record("studio:"+task,passed)
@@ -379,8 +383,17 @@ class Handler(BaseHTTPRequestHandler):
         lesson_id = data.get("lesson")
         if lesson_id is not None and lesson_id not in academy.BY_ID:
             raise ValueError("Unknown lesson.")
+        stage = data.get("stage")
+        if stage is not None and (type(stage) is not int or not 0 <= stage < journey.SIZE or lesson_id):
+            raise ValueError("Unknown learning stage.")
         local_answer=curated(prompt)
-        if lesson_id and not model:
+        if stage is not None and prompt == f"Coach me through {journey.MODULES[stage].skill}.":
+            guide_db = self.server.store()
+            try:
+                local_answer = "AEGIS field guide (offline)\n\n" + journey.mentor(guide_db, stage)[0]
+            finally:
+                guide_db.close()
+        if lesson_id:
             lesson = academy.BY_ID[lesson_id]
             if prompt == f"Help me understand {lesson.title} in simpler terms.":
                 guide = GUIDES[lesson_id]
@@ -420,6 +433,12 @@ class Handler(BaseHTTPRequestHandler):
                 if context:
                     # The extra context is not persisted as chat history.
                     history[-1]={"role":"user","content":"Current curriculum context (defensive education only): "+context.title+". "+context.body+"\nLearner's question: "+prompt}
+                _, profile = journey.mentor(db, stage)
+                if stage is not None:
+                    unit = journey.MODULES[stage]
+                    profile += " Current topic: " + unit.skill + ". " + unit.guide[0] + " Example: " + unit.guide[1]
+                if profile:
+                    history[-1] = {"role": "user", "content": "Teaching context for a fictional exercise. " + profile + "\nLearner asks: " + history[-1]["content"]}
                 reply=""
                 try:
                     for part in self.server.client.stream(model,mode,history,cancel):

@@ -1,17 +1,17 @@
 # AEGIS AI — Learning Studio
 
-**2.1 preview 1 · local-first defensive cybersecurity and Python education**
+**3.0 preview 1 · local-first defensive cybersecurity and Python education**
 
-For an isolated Windows preview, extract everything and run **try-preview.bat** with Python 3.11 or newer installed. Its separate database lives at `%LOCALAPPDATA%\AEGIS AI Preview\preview.sqlite3`. The ordinary launcher and installer still use your regular workspace. This preview has not been released on GitHub.
+Start with [the Academy guide](docs/Academy.md) for the ten-level route, Operation Midnight, field labs, review schedule and Windows packages. This local preview has not been published.
 
-Start with Jay’s privacy ticket or choose the course. Only the featured ticket currently grades the evidence you select. Python reading examples may require full Python. Studio checks output and the loop exercise also requires at least one loop iteration. Neither proves mastery.
+The **Windows x64 preview installer** and **portable ZIP** include Python. For the ZIP, fully extract it and run **Start AEGIS.bat**. If you downloaded the source, use **try-preview.bat** with Python 3.11 or newer installed. All three use the same separate preview workspace at %LOCALAPPDATA%\AEGIS AI Preview\preview.sqlite3. Back up existing preview work before upgrading. The ordinary source launcher and install script use the regular workspace.
 
 AEGIS is a guided learning workspace for someone starting from zero. It combines
 structured explanations, hands-on simulated practice, beginner coding challenges,
 a notebook and an optional local AI mentor. Lessons, quizzes, simulations and the
 reference library work without downloading a model.
 
-## Launch on Windows
+## Launch from source on Windows
 
 1. Install Python 3.11 or later from python.org (enable the PATH option). Microsoft
    Edge is included on most Windows systems. No Node, Rust or pip packages required.
@@ -60,19 +60,22 @@ a security boundary. Verify important claims against the referenced documentatio
 
 | Workspace | Function |
 |---|---|
-| Overview | Recommended next lesson, learning paths and progress |
+| Overview | Story, personalized plan, daily practice and next skill |
+| Skill map | Ten levels with field guides, exercises and gated checkpoints |
+| Field labs | Ten fictional simulations, including five linked chapters |
+| Review queue | Topic practice triggered by mistakes and scheduled recall |
 | Academy | 24 guided lessons across cybersecurity and Python; explanations, interactive concepts, worked examples and knowledge checks |
 | Network Lab | Step-by-step conceptual network simulation, no actual network scanning |
 | Investigations | 14 fictional practice cases with evidence marking and feedback |
 | Python Studio | Seven beginner challenges, a code editor, hints, output checks and saved drafts |
 | AI Mentor | Local Ollama model selection, streamed answers, conversations and curated reference mode |
 | Library and Notebook | Searchable reference material, source links and lesson notes |
-| My Progress | Actual completed lessons, passed challenges and practice cases |
+| My Progress | XP, badges, active-day streak, skill coverage and printable local completion record |
 
 The coding console intentionally implements a limited Python subset with a bounded
 AST interpreter. It does not execute arbitrary Python, import modules, access files,
-make network calls or run system commands. Answer checking compares console output,
-not general program correctness. Advanced Python still requires a separate editor.
+make network calls or run system commands. Checks compare console output and selected executed constructs.
+Passing a sample cannot prove general program correctness. Advanced Python still requires a separate editor.
 
 See [Privacy and local data](PRIVACY.md) for retention, backups, AI processing and the optional workspace reset.
 
@@ -84,7 +87,11 @@ See [Privacy and local data](PRIVACY.md) for retention, backups, AI processing a
 - To recover, close all AEGIS windows AND their server terminals. Run **restore-backup.bat**, select one of your own snapshots and type RESTORE to confirm replacing the active workspace. A pre-restore snapshot is created if the workspace already exists. To restore to a separate test database instead, use `python -m aegis.maintenance --db restored.sqlite3 --source "PATH_TO_YOUR_BACKUP"`, then launch with `python -m aegis --db restored.sqlite3`.
 - Keyboard shortcuts: Ctrl+K searches, Ctrl+Enter runs Python, Enter sends chat (Shift+Enter inserts a new line); Escape then Tab leaves the editor.
 
-## Interface preview
+## Academy preview
+
+![AEGIS Academy overview](docs/screenshots/academy.png)
+
+## Course screens
 
 These images were rendered from the actual release-candidate frontend in Edge using a synthetic
 test fixture, not from a live Ollama session. The mock:local model shown in the setup example is synthetic. Progress in the first screenshot

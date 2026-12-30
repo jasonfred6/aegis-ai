@@ -100,12 +100,8 @@ class Store:
                                 (title.strip()[:72], conversation_id))
 
     def record(self, topic, correct):
-        with self.db:
-            self.db.execute("""
-                INSERT INTO practice(topic, attempts, passed) VALUES(?,1,?)
-                ON CONFLICT(topic) DO UPDATE SET attempts=attempts+1,
-                    passed=MAX(practice.passed, excluded.passed)
-            """, (topic, int(correct)))
+        from .journey import record
+        record(self, topic, correct)
 
     def progress(self):
         return {r["topic"]: dict(r) for r in self.db.execute("SELECT * FROM practice")}

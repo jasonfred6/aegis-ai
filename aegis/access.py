@@ -12,7 +12,7 @@ def matches(value, expected):
 
 class Access:
     LIMITS = {
-        "/api/session": 30,
+        "/api/session": 30, "/api/journey": 60,
         "/api/backup": 3, "/api/warm": 6, "/api/chat": 20,
         "/api/models": 30, "/api/model": 30, "/api/studio": 60,
     }

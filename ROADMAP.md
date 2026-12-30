@@ -1,5 +1,10 @@
 # Roadmap
 
+## 3.0 academy preview
+
+The [Academy guide](docs/Academy.md) describes the implemented learning path, review queue, fictional simulations, local tutor and offline Windows packaging. The earlier milestones below are historical. Before publishing, review the curriculum with educators, test on clean Windows machines, arrange code signing, and update distribution instructions.
+
+
 ## 2.0 preview — implemented
 
 - Cohesive learning dashboard and two learning paths.
@@ -21,7 +26,7 @@
 - Review lessons against authoritative documentation and gather genuine feedback.
 - Document supported models without promises about their reliability.
 
-## Later milestones — planned, not implemented
+## Original post-2.0 wishlist
 
 - More reviewed intermediate defensive coursework and progressively richer
   fictional simulations.

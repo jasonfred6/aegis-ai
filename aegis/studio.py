@@ -24,6 +24,7 @@ class Interpreter:
         self.output_chars = 0
         self.steps = 0
         self.iterations = 0
+        self.used = set()
 
     def tick(self):
         self.steps += 1
@@ -78,6 +79,7 @@ class Interpreter:
                 seq,n=(a,b) if isinstance(a,(str,list,tuple)) else (b,a)
                 if type(n) is not int or n<0 or n>MAX_VALUES or len(seq)*n>MAX_TEXT:
                     raise LearningError("Use a smaller repetition.")
+        self.used.add(type(op))
         funcs={ast.Add:operator.add,ast.Sub:operator.sub,ast.Mult:operator.mul,
                ast.Div:operator.truediv,ast.FloorDiv:operator.floordiv,ast.Mod:operator.mod}
         if type(op) not in funcs or (type(op) is ast.Mod and isinstance(a,str)):
@@ -86,6 +88,7 @@ class Interpreter:
 
     def expr(self,n):
         self.tick()
+        self.used.add(type(n))
         if isinstance(n,ast.Constant):
             return self.check(n.value)
         if isinstance(n,ast.Name):
@@ -128,7 +131,9 @@ class Interpreter:
                 a=b
             return True
         if isinstance(n,ast.Subscript):
-            return self.check(self.expr(n.value)[self.expr(n.slice)])
+            container = self.expr(n.value)
+            self.used.add(type(container))
+            return self.check(container[self.expr(n.slice)])
         if isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and not n.keywords:
             fn=n.func.id
             if fn not in {"print","len","range","int","str","sum","min","max","abs","round"}:
@@ -161,6 +166,7 @@ class Interpreter:
     def block(self,stmts):
         for n in stmts:
             self.tick()
+            self.used.add(type(n))
             if isinstance(n,ast.Assign):
                 if len(n.targets)!=1:
                     raise LearningError("Use one assignment target.")
@@ -185,7 +191,18 @@ class Interpreter:
             else:
                 raise LearningError("This beginner console doesn't support that statement. It cannot run imports, shell commands, files, network requests, functions or while loops.")
 
-def run(source, *, require_loop=False):
+# Only executed constructs count. A printed answer alone is insufficient.
+PRACTICE = {
+    "variables": ({ast.Assign, ast.Add, ast.Name}, "Assign a number, add to it and use the variable."),
+    "decisions": ({ast.If, ast.Compare}, "Use an if statement to compare the score with the pass mark."),
+    "lists": ({list}, "Read a list element using its index."),
+    "loops": ({ast.For, ast.Add, ast.Name}, "Build the running total with addition inside your loop."),
+    "dict": ({dict}, "Look up the status in the dictionary using its key."),
+    "count": ({ast.For, ast.If, ast.Compare, ast.Add}, "Loop through the labels and count matches with an if statement."),
+}
+
+
+def run(source, *, require_loop=False, exercise=None):
     if not isinstance(source,str) or len(source)>MAX_SOURCE:
         return {"ok":False,"output":"","error":"Enter up to 6,000 characters of Python."}
     i=Interpreter()
@@ -194,8 +211,12 @@ def run(source, *, require_loop=False):
         if sum(1 for _ in ast.walk(tree))>350:
             raise LearningError("This exercise is too large. Use a smaller program.")
         i.block(tree.body)
-        if require_loop and not i.iterations:
+        if (require_loop or exercise in ("loops", "count")) and not i.iterations:
             raise LearningError("Try a for loop. Add each number to your total, then print the total once outside the loop.")
+        if exercise in PRACTICE:
+            required, hint = PRACTICE[exercise]
+            if not required <= i.used:
+                raise LearningError(hint)
         return {"ok":True,"output":"".join(i.output),"error":""}
     except SyntaxError as e:
         err=f"Line {e.lineno}: {e.msg}. Check your spelling and indentation."
