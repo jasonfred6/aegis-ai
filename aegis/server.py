@@ -12,6 +12,7 @@ import subprocess
 import threading
 import webbrowser
 
+from .access import Access, matches
 from . import academy
 from .curriculum import GUIDES
 from .knowledge import REFERENCES, reference_answer, normalize
@@ -82,6 +83,10 @@ def curated(text):
 class Server(ThreadingHTTPServer):
     daemon_threads=True
     def __init__(self, address, db_path=None, client=None):
+        if address[0] != "127.0.0.1":
+            raise ValueError("AEGIS requires IPv4 loopback.")
+        self.access = Access()
+        self.slots = threading.BoundedSemaphore(16)
         self.db_path=db_path
         self.client=client or OllamaClient()
         self.token=secrets.token_urlsafe(32)
@@ -90,6 +95,31 @@ class Server(ThreadingHTTPServer):
         with_store=Store(db_path)
         with_store.close()
         super().__init__(address,Handler)
+    def get_request(self):
+        conn, addr = super().get_request()
+        conn.settimeout(15)
+        return conn, addr
+
+    def process_request(self, request, client_address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self.slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.slots.release()
+
+    def handle_error(self, request, client_address):
+        # No request, address or exception details in terminal output.
+        print("A local request could not be completed.", flush=True)
+
     def store(self):
         return Store(self.db_path)
 
@@ -100,6 +130,9 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def permitted(self):
+        if any(len(self.headers.get_all(key, [])) > 1 for key in
+               ("Host", "Origin", "X-Aegis-Token", "Content-Type", "Content-Length")):
+            return False
         host=self.headers.get("Host","")
         expected=f"127.0.0.1:{self.server.server_port}"
         if host!=expected:
@@ -108,7 +141,7 @@ class Handler(BaseHTTPRequestHandler):
         return origin is None or origin=="http://"+expected
 
     def auth(self):
-        return self.permitted() and secrets.compare_digest(self.headers.get("X-Aegis-Token",""),self.server.token)
+        return self.permitted() and matches(self.headers.get("X-Aegis-Token",""),self.server.token)
 
     def headers_base(self, content_type, length=None, status=200):
         self.send_response(status)
@@ -136,7 +169,13 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("Request is too large or empty.")
         if self.headers.get("Content-Type","").split(";")[0].strip()!="application/json":
             raise ValueError("JSON required.")
-        result=json.loads(self.rfile.read(n))
+        if "Transfer-Encoding" in self.headers:
+            raise ValueError("Fixed-length JSON required.")
+        try:
+            result=json.loads(self.rfile.read(n))
+            json.dumps(result, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        except (ValueError, RecursionError):
+            raise ValueError("Invalid JSON.") from None
         if not isinstance(result,dict):
             raise ValueError("Expected a JSON object.")
         return result
@@ -151,8 +190,6 @@ class Handler(BaseHTTPRequestHandler):
             raw=(WEB/assets[path]).read_bytes()
             mime={"/":"text/html; charset=utf-8","/app.js":"text/javascript; charset=utf-8",
                   "/styles.css":"text/css; charset=utf-8","/favicon.svg":"image/svg+xml"}[path]
-            if path=="/":
-                raw=raw.replace(b"__AEGIS_TOKEN__",self.server.token.encode("ascii"))
             self.headers_base(mime,len(raw))
             return self.wfile.write(raw)
         if not path.startswith("/api/"):
@@ -160,6 +197,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.auth():
             return self.reply({"error":"Invalid session. Reopen AEGIS."},403)
         try:
+            if not self.server.access.allow(path):
+                return self.reply({"error":"Please wait a minute and retry."},429)
             if path=="/api/catalog":
                 return self.reply(catalog())
             if path=="/api/models":
@@ -173,6 +212,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(state(db))
                 if path=="/api/messages":
                     cid=int(parse_qs(url.query).get("id",["0"])[0])
+                    if not db.has_chat(cid):
+                        return self.reply({"error":"Conversation not found."},404)
                     return self.reply({"messages":db.messages(cid)})
                 if path=="/api/draft":
                     task=parse_qs(url.query).get("id",[""])[0]
@@ -182,16 +223,30 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 db.close()
             return self.reply({"error":"Not found."},404)
-        except (ValueError,TypeError,KeyError):
+        except (ValueError,TypeError,KeyError,OverflowError):
             return self.reply({"error":"Invalid request."},400)
         except Exception:
             return self.reply({"error":"Could not read local workspace."},500)
 
     def do_POST(self):
+        if self.path == "/api/session":
+            if not self.permitted():
+                return self.reply({"error":"Local session required."},403)
+            if not self.server.access.allow(self.path):
+                return self.reply({"error":"Please wait a minute and retry."},429)
+            try:
+                code = self.json_body().get("code")
+            except ValueError:
+                return self.reply({"error":"Invalid request."},400)
+            if not self.server.access.redeem(code):
+                return self.reply({"error":"Restart AEGIS for a fresh launch."},403)
+            return self.reply({"token":self.server.token})
         if not self.auth():
             return self.reply({"error":"Invalid local session. Reopen AEGIS."},403)
         path=urlsplit(self.path).path
         try:
+            if not self.server.access.allow(path):
+                return self.reply({"error":"Please wait a minute and retry."},429)
             data=self.json_body()
             if path=="/api/chat":
                 return self.stream_chat(data)
@@ -220,7 +275,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply({"ok":True})
                 if path=="/api/feedback":
                     cid=data.get("id"); mid=data.get("message_id")
-                    if type(cid) is not int or type(mid) is not int or mid<1:
+                    if not db.has_chat(cid) or type(mid) is not int or mid<1:
                         raise ValueError("Unknown answer.")
                     row=db.messages(cid)
                     if not any(m["message_id"]==mid and m["role"]=="assistant" for m in row):
@@ -291,7 +346,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply({"ok":True})
                 if path=="/api/chat/delete":
                     cid=data.get("id")
-                    if type(cid) is not int or cid<1:
+                    if not db.has_chat(cid):
                         raise ValueError("Invalid conversation.")
                     db.delete(cid)
                     return self.reply(state(db))
@@ -303,7 +358,9 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 db.close()
             return self.reply({"error":"Not found."},404)
-        except (ValueError,TypeError,KeyError,OllamaError) as e:
+        except (TypeError,KeyError,OverflowError):
+            return self.reply({"error":"Invalid request."},400)
+        except (ValueError,OllamaError) as e:
             return self.reply({"error":str(e)[:180] or "Invalid request."},400)
         except (BrokenPipeError,ConnectionResetError):
             return
@@ -316,9 +373,12 @@ class Handler(BaseHTTPRequestHandler):
         if mode not in MODES_ALLOWED:
             raise ValueError("Choose a tutor mode.")
         model=data.get("model","")
+        lesson_id = data.get("lesson")
+        if lesson_id is not None and lesson_id not in academy.BY_ID:
+            raise ValueError("Unknown lesson.")
         local_answer=curated(prompt)
         if not local_answer:
-            if not local_name(model):
+            if not local_name(model) or len(model)>128:
                 raise ValueError("Choose an installed local model or ask a curated reference question.")
             try:
                 if model not in self.server.client.models():
@@ -332,7 +392,7 @@ class Handler(BaseHTTPRequestHandler):
             db=self.server.store()
             cid=data.get("id")
             if cid is not None:
-                if type(cid) is not int or not any(c["id"]==cid for c in db.list()):
+                if not db.has_chat(cid):
                     raise ValueError("Conversation not found.")
             else:
                 cid=db.create(mode)
@@ -392,9 +452,12 @@ def main():
     parser.add_argument("--db",default=None,help="Use an alternate database (e.g. for testing).")
     args=parser.parse_args()
     server=Server(("127.0.0.1",args.port),args.db)
-    url=f"http://127.0.0.1:{server.server_port}/"
-    print(f"AEGIS Learning Studio {__version__}\n{url}\nKeep this window open. Use Quit in AEGIS or Ctrl+C here to stop the local service.",flush=True)
-    if not args.no_browser:
+    url=f"http://127.0.0.1:{server.server_port}/#"+server.access.grant
+    print(f"AEGIS Learning Studio {__version__}\nKeep this window open. Use Quit in AEGIS or Ctrl+C here to stop the local service.",flush=True)
+    if args.no_browser:
+        print("Private single-use launch link (expires in two minutes). Do not share.", flush=True)
+        print(url, flush=True)
+    else:
         threading.Timer(.4,open_window,args=(url,)).start()
     try:
         server.serve_forever()

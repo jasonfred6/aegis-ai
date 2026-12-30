@@ -86,7 +86,7 @@ class ServiceTests(unittest.TestCase):
 
     def test_catalog_and_assets(self):
         status,ctype,html=self.req("/",auth=False)
-        self.assertEqual(status,200);self.assertIn(self.server.token,html);self.assertIn("Learning Studio",html)
+        self.assertEqual(status,200);self.assertNotIn(self.server.token,html);self.assertNotIn(self.server.access.grant,html);self.assertIn("Learning Studio",html)
         self.assertEqual(self.req("/app.js",auth=False)[0],200)
         self.assertEqual(self.req("/styles.css",auth=False)[0],200)
         cat=self.obj("/api/catalog")

@@ -80,7 +80,7 @@ class OllamaClient:
         if not isinstance(result, dict):
             raise OllamaError("Unexpected response from Ollama.")
         if result.get("error"):
-            raise OllamaError(str(result["error"]))
+            raise OllamaError("Local model request failed. Check the selected model.")
         return result
 
     def models(self):

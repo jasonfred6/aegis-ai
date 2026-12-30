@@ -9,7 +9,7 @@ import tempfile
 from aegis import __version__
 
 ROOT=Path(__file__).resolve().parent
-FILES=("install.py","README.md","LICENSE","CONTRIBUTING.md","SECURITY.md","CHANGELOG.md","ROADMAP.md","run-aegis.bat","restore-backup.bat")
+FILES=("install.py","PRIVACY.md","README.md","LICENSE","CONTRIBUTING.md","SECURITY.md","CHANGELOG.md","ROADMAP.md","run-aegis.bat","restore-backup.bat")
 DIRECTORIES=("aegis","web","docs","tests")
 
 def install(target):
@@ -23,7 +23,7 @@ def install(target):
         for filename in FILES:
             shutil.copy2(ROOT/filename,staged/filename)
         for directory in DIRECTORIES:
-            shutil.copytree(ROOT/directory,staged/directory,ignore=shutil.ignore_patterns("__pycache__","*.pyc","*.sqlite3"))
+            shutil.copytree(ROOT/directory,staged/directory,ignore=shutil.ignore_patterns("__pycache__","*.pyc",".env*","*.db*","*.sqlite*","*.sql*","*.dump*","*.bak","*.pem","*.key","*.pfx","*.p12","backups"))
         # Launch through the exact interpreter used to install, even if PATH changes.
         launcher=staged/"run-aegis.bat"
         launcher.write_text('@echo off\r\ncd /d "%~dp0"\r\ntitle AEGIS Learning Studio\r\n"'+sys.executable+'" -m aegis\r\nif errorlevel 1 pause\r\n',encoding="utf-8")

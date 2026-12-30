@@ -18,6 +18,8 @@ class Store:
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.execute("PRAGMA foreign_keys = ON")
+        self.db.execute("PRAGMA trusted_schema = OFF")
+        self.db.execute("PRAGMA secure_delete = ON")
         self.db.executescript("""
             CREATE TABLE IF NOT EXISTS workspace (key TEXT PRIMARY KEY, value TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS practice (topic TEXT PRIMARY KEY, attempts INTEGER, passed INTEGER);
@@ -52,6 +54,10 @@ class Store:
     def list(self):
         return [dict(r) for r in self.db.execute(
             "SELECT * FROM conversations ORDER BY updated DESC, id DESC")]
+
+    def has_chat(self, cid):
+        return (type(cid) is int and 0 < cid < 2**63 and
+                self.db.execute("SELECT 1 FROM conversations WHERE id=?", (cid,)).fetchone() is not None)
 
     def messages(self, conversation_id):
         return [dict(r) for r in self.db.execute(

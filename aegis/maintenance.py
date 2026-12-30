@@ -27,9 +27,14 @@ def restore(source, target):
         tables={name for name,kind in entries if kind=="table"}
         if not set(REQUIRED)<=tables or tables-set(REQUIRED)-{"feedback"} or any(kind not in ("table","index") for _,kind in entries):
             raise ValueError("This is not a recognized AEGIS workspace backup.")
-        for name,cols in REQUIRED.items():
+        expected = REQUIRED.copy()
+        if "feedback" in tables:
+            expected["feedback"] = {"id","message_id","category","comment","created"}
+        for name,cols in expected.items():
             if {row[1] for row in src.execute(f"PRAGMA table_info({name})")}!=cols:
                 raise ValueError("Backup schema does not match AEGIS.")
+        if src.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("Backup contains inconsistent linked records.")
         safety=None
         if target.exists():
             old=Store(target)

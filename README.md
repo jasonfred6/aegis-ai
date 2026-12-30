@@ -35,8 +35,7 @@ instead of the batch file:
 python -m aegis --db preview-data.sqlite3
 ```
 
-If the app window does not open automatically, copy the loopback URL printed in the
-terminal into Edge. Do not close the terminal while learning. No public server or
+If the window does not open, stop the service with Ctrl+C. Run `python -m aegis --no-browser` in a private terminal and open the entire single-use link in Edge within two minutes. Never share that link or capture it in screenshots. Do not close the terminal while learning. No public server or
 account is required. Use the app on your own computer only.
 
 ## Optional AI mentor
@@ -70,6 +69,8 @@ The coding console intentionally implements a limited Python subset with a bound
 AST interpreter. It does not execute arbitrary Python, import modules, access files,
 make network calls or run system commands. Answer checking compares console output,
 not general program correctness. Advanced Python still requires a separate editor.
+
+See [Privacy and local data](PRIVACY.md) for retention, backups, AI processing and the optional workspace reset.
 
 ## Settings, feedback and recovery
 

@@ -1,7 +1,20 @@
 "use strict";
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const main=$("#main"),token=$('meta[name="aegis-token"]').content;
+const main=$("#main");
+let token="";
+async function startSession(){
+  const code=location.hash.slice(1);
+  if(code){
+    history.replaceState(null,"",location.pathname);
+    const result=await api("session",{code});
+    token=result.token;
+    try{sessionStorage.setItem("aegis-session",token)}catch{}
+  }else{
+    token=sessionStorage.getItem("aegis-session")||"";
+  }
+  if(!token)throw Error("Private launch required.");
+}
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const glyphs={
  home:'<rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/>',
@@ -182,7 +195,7 @@ function modelOptions(){return '<option value="">'+(models.length?"Choose a loca
 function chatPage(){return pane(heading("AI Mentor","Ask a question, get a worked explanation, or review a concept. Local AI responses can be inaccurate.")+
  '<div class="chat-layout"><section class="card pad-sm chat-rail"><div class="row spread"><h3>Conversations</h3></div><button class="btn primary" style="margin-top:13px" data-action="new-chat" '+(chatBusy?"disabled":"")+'>'+icon("plus","sm")+' New chat</button><button class="btn secondary" style="margin-top:8px" data-action="setup">Local AI setup</button><div class="chat-list" id="chat-list">'+chatList()+'</div></section>'+
  '<section class="card chat-main"><header class="chat-head"><div class="mentor-id"><span class="mentor-avatar">'+icon("mentor","lg")+'</span><div><h3>AEGIS Mentor</h3><p class="small">'+(contextLesson?"Context: "+esc(lessonBy(contextLesson)?.title||"lesson"):"Local learning assistant")+'</p></div></div><div class="row wrap"><select id="mentor-mode" aria-label="Tutor mode" '+(chatBusy?"disabled":"")+'>'+["Security coach","Python tutor","Learning"].map(m=>'<option '+(m===mode?"selected":"")+'>'+m+'</option>').join("")+'</select><select id="model-select" aria-label="Local AI model" '+(chatBusy?"disabled":"")+'>'+modelOptions()+'</select><button class="icon-button" data-action="model-status" title="Local AI setup" aria-label="Local AI setup">'+icon("refresh","sm")+'</button>'+(chatId?'<button class="icon-button" title="Delete conversation" aria-label="Delete conversation" data-action="delete-chat" '+(chatBusy?"disabled":"")+'>'+icon("trash","sm")+'</button>':"")+'</div></header>'+
- (lessonReturn?'<div class="mentor-return">'+b("Return to lesson","return-lesson","back","secondary")+'</div>':'')+'<div class="chat-messages" id="chat-messages">'+renderMessages()+'</div><div class="chat-compose"><form id="chat-form" class="composer"><textarea id="chat-input" aria-label="Message to AI Mentor" placeholder="Ask a learning question…" maxlength="4000" rows="2">'+esc(chatDraft)+'</textarea><button id="chat-send" type="submit" class="btn primary">'+icon(chatBusy?"close":"send","sm")+' '+(chatBusy?"Stop":"Send")+'</button></form><p class="chat-note">Curated reference questions work offline. Other replies require a downloaded local Ollama model. Never share passwords or private records.</p></div></section></div>');
+ (lessonReturn?'<div class="mentor-return">'+b("Return to lesson","return-lesson","back","secondary")+'</div>':'')+'<div class="chat-messages" id="chat-messages">'+renderMessages()+'</div><div class="chat-compose"><form id="chat-form" class="composer"><textarea id="chat-input" aria-label="Message to AI Mentor" placeholder="Ask a learning question…" maxlength="4000" rows="2">'+esc(chatDraft)+'</textarea><button id="chat-send" type="submit" class="btn primary">'+icon(chatBusy?"close":"send","sm")+' '+(chatBusy?"Stop":"Send")+'</button></form><p class="chat-note">Curated reference questions work offline. Other replies require a downloaded local Ollama model. Chats are saved on this device. Leave out passwords and private records.</p></div></section></div>');
 }
 function chatList(){return state.conversations.length?state.conversations.map(c=>'<button data-action="load-chat" data-id="'+c.id+'" class="'+(c.id===chatId?"active":"")+'" '+(chatBusy?"disabled":"")+'>'+icon("chat","sm")+'<span>'+esc(c.title)+'</span></button>').join(""):'<p class="small" style="padding:7px">Your saved conversations will appear here.</p>'}
 function formatReply(text){
@@ -288,7 +301,7 @@ async function onClick(e){
  case "reports":reportsModal();break;
  case "report-answer":if(!chatBusy)reportModal(Number(d.mid));else toast("Wait for the current reply.");break;
  case "report-save":{let r=await api("feedback",{id:chatId,message_id:Number(d.mid),category:$("#report-category").value,comment:$("#report-comment").value});state.reports=r.reports;closeModal();refreshChatDOM();toast("Feedback saved locally.");break}
- case "backup":{el.disabled=true;try{if(page==="studio")await saveDraft(true);const r=await api("backup",{});modal('<h2>Backup created</h2><p>Your complete workspace snapshot is saved in:</p><div class="example-text">'+esc(r.path)+'</div><p class="small">Keep this private. It contains your chats, notes and progress.</p>'+b("Done","settings","check","primary"));}finally{el.disabled=false}break}
+ case "backup":{el.disabled=true;try{if(page==="studio")await saveDraft(true);const r=await api("backup",{});modal('<h2>Backup created</h2><p>Your complete workspace snapshot is saved in:</p><div class="example-text">'+esc(r.path)+'</div><p class="small">Keep this unencrypted copy private. Deleting chats later does not update this backup.</p>'+b("Done","settings","check","primary"));}finally{el.disabled=false}break}
  case "new-chat":newChat();break;
  case "load-chat":await loadChat(Number(d.id));break;
  case "delete-chat":modal('<h2>Delete this conversation?</h2><p>This removes the saved chat from this device.</p><div class="row wrap" style="margin-top:15px">'+b("Cancel","close-modal","","ghost")+b("Delete chat","confirm-delete","trash","danger")+'</div>');break;
@@ -297,7 +310,7 @@ async function onClick(e){
  case "menu":$("#sidebar").classList.toggle("open");break;
  case "search":searchModal();break;
  case "quit":modal('<h2>Quit AEGIS?</h2><p>Saved progress and notes remain on your device. The local service will stop.</p><div class="row wrap" style="margin-top:15px">'+b("Stay here","close-modal","","ghost")+b("Quit AEGIS","confirm-quit","quit","danger")+'</div>');break;
- case "confirm-quit":if(page==="studio")await saveDraft(true);chatAbort?.abort();await api("quit",{});closeModal();main.innerHTML=pane('<div class="card empty">'+icon("check","lg")+'<h2>AEGIS is closed</h2><p>You can close this window. Launch run-aegis.bat to return.</p></div>');break;
+ case "confirm-quit":if(page==="studio")await saveDraft(true);chatAbort?.abort();await api("quit",{});token="";try{sessionStorage.removeItem("aegis-session")}catch{}closeModal();main.innerHTML=pane('<div class="card empty">'+icon("check","lg")+'<h2>AEGIS is closed</h2><p>You can close this window. Launch run-aegis.bat to return.</p></div>');break;
  }
  }catch(err){toast(err.message,true)}
 }
@@ -307,5 +320,5 @@ document.addEventListener("scroll",e=>{if(e.target.id==="editor")lines()},true);
 document.addEventListener("change",e=>{if(e.target.id==="model-select"){selectedModel=e.target.value;api("model",{model:selectedModel}).then(()=>{state.model=selectedModel}).catch(err=>toast(err.message,true))}else if(e.target.id==="mentor-mode")mode=e.target.value});
 document.addEventListener("submit",e=>{if(e.target.id==="chat-form"){e.preventDefault();sendChat()}});
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();if(state)searchModal();return}if(e.target.id==="editor"&&e.key==="Escape"){e.target.dataset.leave="1";return}if(e.target.id==="editor"&&e.key==="Tab"&&e.target.dataset.leave==="1"){delete e.target.dataset.leave;return}if(e.target.id==="editor"&&e.key==="Tab"&&!e.shiftKey){e.preventDefault();let t=e.target;t.setRangeText("    ",t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}))}else if(e.target.id==="editor"&&e.ctrlKey&&e.key==="Enter"){e.preventDefault();runStudio(false)}else if(e.target.id==="chat-input"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendChat()}});
-async function init(){try{$("#search-icon").innerHTML=icon("search","sm");$("#quit-icon").innerHTML=icon("quit");$("#settings-icon").innerHTML=icon("refresh");$("#menu-icon").innerHTML=icon("menu");[catalog,state]=await Promise.all([api("catalog"),api("state")]);coursePath=state.path;selectedModel=state.model||"";go("home");refreshModels()}catch(e){main.innerHTML='<div class="page"><div class="card empty"><h2>Could not open AEGIS</h2><p>'+esc(e.message)+'</p><p>Restart the local service or reopen the URL printed by run-aegis.bat.</p></div></div>'}}
+async function init(){try{await startSession();$("#search-icon").innerHTML=icon("search","sm");$("#quit-icon").innerHTML=icon("quit");$("#settings-icon").innerHTML=icon("refresh");$("#menu-icon").innerHTML=icon("menu");[catalog,state]=await Promise.all([api("catalog"),api("state")]);coursePath=state.path;selectedModel=state.model||"";go("home");refreshModels()}catch(e){main.innerHTML='<div class="page"><div class="card empty"><h2>Could not open AEGIS</h2><p>'+esc(e.message)+'</p><p>Close the previous terminal and run AEGIS again to open a fresh private session.</p></div></div>'}}
 init();
