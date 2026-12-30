@@ -2,7 +2,7 @@
 
 **3.0 preview 1 · local-first defensive cybersecurity and Python education**
 
-Start with [the Academy guide](docs/Academy.md) for the ten-level route, Operation Midnight, field labs, review schedule and Windows packages. This local preview has not been published.
+Start with [the Academy guide](docs/Academy.md) for the ten-level route, Operation Midnight, field labs, review schedule and Windows packages. This is a preview build. [Download the Academy source ZIP](https://github.com/jasonfred6/aegis-ai/archive/refs/tags/v3.0.0-preview.1.zip) or use the [stable releases](https://github.com/jasonfred6/aegis-ai/releases/latest).
 
 The **Windows x64 preview installer** and **portable ZIP** include Python. For the ZIP, fully extract it and run **Start AEGIS.bat**. If you downloaded the source, use **try-preview.bat** with Python 3.11 or newer installed. All three use the same separate preview workspace at %LOCALAPPDATA%\AEGIS AI Preview\preview.sqlite3. Back up existing preview work before upgrading. The ordinary source launcher and install script use the regular workspace.
 
