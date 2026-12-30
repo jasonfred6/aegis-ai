@@ -1,6 +1,26 @@
 """Offline exercises. All records and organizations are fictional."""
 from .lessons import LESSONS
 
+TICKET = "A public support ticket"
+
+
+def ticket_feedback(marks, choice):
+    if (not isinstance(marks, list) or len(marks) > 4 or
+            any(type(n) is not int or not 0 <= n < 4 for n in marks)):
+        raise ValueError("Choose lines from this ticket.")
+    selected = set(marks)
+    if not selected:
+        return "Start with the ticket. Mark the lines Jay should keep private."
+    if 2 not in selected:
+        return "Which line tells strangers how to contact Jay? Mark it too."
+    if 3 not in selected:
+        return "You caught the email. What could the attached browser session reveal?"
+    if selected & {0, 1}:
+        return "You found both private details. Keep the app version and the timeout so the developer can reproduce the issue."
+    if choice != ITEMS[TICKET][5]:
+        return "Your highlights are right. Choose the answer that keeps both of those details private."
+    return ""
+
 CASES = [
     ("The sign-in alert", "Identity",
      "A student asks whether this alert proves someone got into their account.",
@@ -30,7 +50,7 @@ CASES = [
      ["Tuesday is definitely usable.", "Only Monday is verified, and it is 42 hours old.", "All copies are unusable."], 1,
      "Monday at 18:00 to Wednesday at noon is 42 hours. A copy job can succeed even if a restore fails. Preserve the available copies, investigate the failure and report the gap.",
      "Count hours from the last verified restore point."),
-    ("A public support ticket", "Privacy",
+    (TICKET, "Privacy",
      "Review this fictional ticket before sharing it with an external maintainer.",
      "App: Calendar demo 2.1\nError: Sync timed out after 30 seconds\nAccount: learner@example.invalid\nAttachment: full browser session export",
      "Which version should go into a public issue?",

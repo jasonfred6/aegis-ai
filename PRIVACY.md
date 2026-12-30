@@ -19,6 +19,8 @@ The default Windows database is `%LOCALAPPDATA%\AEGIS AI\conversations.sqlite3`.
 
 ## Control and deletion
 
+The optional `try-preview.bat` launcher uses a separate database at `%LOCALAPPDATA%\AEGIS AI Preview\preview.sqlite3`. Use its exact path with the reset command if you intend to reset the preview. Unsaved note edits stay in the active tab during navigation and disappear at reload or close.
+
 Data stays until you remove it. There is no remote account to delete. Delete an individual conversation from the mentor to remove its messages and linked reports. Save an empty note or clear and save a draft to remove its text. Quit the app when done.
 
 For a full local reset, close **all** AEGIS windows and server terminals first. Run `python -m aegis.erase` in the app folder. Use `--db "PATH"` for a separate workspace. Verify the displayed target. Only the exact confirmation clears the five application tables. This is irreversible without an earlier backup. No backup is created by the reset.

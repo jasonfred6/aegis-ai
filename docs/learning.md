@@ -17,16 +17,8 @@ Use the exercise's explanation to compare your reasoning with the evidence. Reco
 
 Select a mode before beginning a new chat. Try a prompt such as “Explain the difference between a failed authentication attempt and a successful session in simple language” or “Give me three questions on Python dictionaries and let me answer first.” The Security coach focuses on defensive concepts. Generated answers may be inaccurate, so compare with the exercise explanations and trusted references.
 
-Ask coach prepares a draft with the fictional scenario, not your private notes. Edit the draft before sending.
+## Keyboard shortcuts and notes
 
-## Keyboard shortcuts
+Ctrl+K opens search. Enter sends a mentor message, Shift+Enter inserts a line, and the Stop button interrupts generation. Ctrl+Enter runs the Python editor.
 
-| Shortcut | Action |
-| --- | --- |
-| Ctrl+Enter | Send a chat message |
-| Enter | Insert a new line in the message box |
-| Esc | Stop a pending response |
-| Ctrl+N | Start a new chat |
-
-Field notes are local and unencrypted. Save explicitly, navigate away or close normally to save. Review lists attempted exercises and saved notes; export produces a plain-text notes file. Keep any export outside the repository.
-
+Save notes explicitly. Unsaved edits survive in-tab navigation only. Quit or reload discards them. Saved notes and backups are local and unencrypted.

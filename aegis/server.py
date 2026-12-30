@@ -16,7 +16,7 @@ from .access import Access, matches
 from . import academy
 from .curriculum import GUIDES
 from .knowledge import REFERENCES, reference_answer, normalize
-from .practice import ITEMS
+from .practice import ITEMS, TICKET, ticket_feedback
 from .storage import Store, backup_workspace
 from .studio import CHALLENGES, CHALLENGE_MAP, run
 from .ollama import OllamaClient, OllamaError, MODES, local_name
@@ -315,9 +315,12 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("Unknown question.")
                     if not 0<=choice<len(opts):
                         raise ValueError("Choose an available answer.")
-                    passed=choice==correct
+                    hint = ""
+                    if key == TICKET:
+                        hint = ticket_feedback(data.get("marks", []), choice)
+                    passed = choice == correct and not hint
                     db.record(key,passed)
-                    return self.reply({"correct":passed,"feedback":why if passed else "Not quite. Revisit the explanation or evidence and try again.",
+                    return self.reply({"correct":passed,"feedback":why if passed else hint or "Not quite. Revisit the explanation or evidence and try again.",
                                        "state":state(db)})
                 if path=="/api/note":
                     key=data.get("id")
@@ -331,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise ValueError("Unknown challenge.")
                     code=valid_text(data.get("code"),6000,True)
                     db.put("v2:studio:"+task,code)
-                    result=run(code)
+                    result=run(code, require_loop=task=="loops" and data.get("check") is True)
                     if data.get("check") is True:
                         passed=result["ok"] and result["output"].rstrip("\n")==CHALLENGE_MAP[task]["expected"].rstrip("\n")
                         db.record("studio:"+task,passed)
@@ -377,6 +380,12 @@ class Handler(BaseHTTPRequestHandler):
         if lesson_id is not None and lesson_id not in academy.BY_ID:
             raise ValueError("Unknown lesson.")
         local_answer=curated(prompt)
+        if lesson_id and not model:
+            lesson = academy.BY_ID[lesson_id]
+            if prompt == f"Help me understand {lesson.title} in simpler terms.":
+                guide = GUIDES[lesson_id]
+                local_answer = ("AEGIS course reference (offline)\n\n" + guide.concepts[0][1]
+                                + "\n\nExample\n" + guide.example + "\n\n" + guide.takeaway)
         if not local_answer:
             if not local_name(model) or len(model)>128:
                 raise ValueError("Choose an installed local model or ask a curated reference question.")

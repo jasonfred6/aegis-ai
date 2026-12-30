@@ -23,6 +23,7 @@ class Interpreter:
         self.output = []
         self.output_chars = 0
         self.steps = 0
+        self.iterations = 0
 
     def tick(self):
         self.steps += 1
@@ -175,6 +176,7 @@ class Interpreter:
                 if type(vals) not in (list,tuple,str,dict) or len(vals)>MAX_VALUES:
                     raise LearningError("Use a short list or range for your loop.")
                 for v in vals:
+                    self.iterations += 1
                     self.tick()
                     self.assign(n.target,v)
                     self.block(n.body)
@@ -183,7 +185,7 @@ class Interpreter:
             else:
                 raise LearningError("This beginner console doesn't support that statement. It cannot run imports, shell commands, files, network requests, functions or while loops.")
 
-def run(source):
+def run(source, *, require_loop=False):
     if not isinstance(source,str) or len(source)>MAX_SOURCE:
         return {"ok":False,"output":"","error":"Enter up to 6,000 characters of Python."}
     i=Interpreter()
@@ -192,6 +194,8 @@ def run(source):
         if sum(1 for _ in ast.walk(tree))>350:
             raise LearningError("This exercise is too large. Use a smaller program.")
         i.block(tree.body)
+        if require_loop and not i.iterations:
+            raise LearningError("Try a for loop. Add each number to your total, then print the total once outside the loop.")
         return {"ok":True,"output":"".join(i.output),"error":""}
     except SyntaxError as e:
         err=f"Line {e.lineno}: {e.msg}. Check your spelling and indentation."

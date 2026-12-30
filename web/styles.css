@@ -28,3 +28,23 @@
 @media(max-width:440px){.settings-row{flex-wrap:wrap}}
 
 .reply-paragraph{white-space:pre-wrap;margin:0 0 12px;font-size:.91rem;line-height:1.75}.reply-heading{font-weight:700;color:#f7f8ff;font-size:1rem;margin:8px 0}.reply-paragraph code{background:#101b2c;padding:2px 5px;border-radius:4px}.reply-code{margin:12px 0}.reply-code button{font-size:.75rem}.reply-wait{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.8rem;margin-top:8px}.mentor-return{padding:8px 18px;border-bottom:1px solid #334156}
+
+.case-intro{background:radial-gradient(circle at 83% 25%,#20635e,#153940 50%,#112934);border-color:#296462}
+.case-intro .badge{color:#a6fcdb;background:#1e514d;letter-spacing:.08em}
+.case-intro .btn.primary{background:#a0f6d1;color:#0c2632}
+.case-intro .hero-art{right:-3%;width:41%}
+.case-intro .loupe{animation:inspect 5s ease-in-out infinite}
+@keyframes inspect{0%,100%{transform:translate(0,0)}40%{transform:translate(-65px,-30px)}70%{transform:translate(-28px,40px)}}
+.evidence-row.marked:before{content:"✓  "}
+.evidence-row:disabled,.option.correct:disabled{opacity:1}
+@media(max-width:760px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .workspace{grid-column:1;grid-row:1}
+ .studio-shell>*,.studio-main,.case-body>*,.lesson-article,.chat-main,.page,.card,.evidence,.evidence-row{min-width:0}
+ .topbar .breadcrumb{display:none}
+ .case-intro .hero-art{top:28px;right:15px;width:58px}
+ .case-intro .hero-content{width:100%}
+ .hero-footer,.editor-actions,.chat-head{flex-wrap:wrap}
+ .case-intro p{color:#fff}
+}
+@media(prefers-reduced-motion:reduce){.case-intro .loupe{animation:none}}

@@ -85,9 +85,31 @@ function closeModal(){if($("#modal").open)$("#modal").close()}
 function ring(n,t){let p=Math.round(n*100/(t||1));return '<div class="ring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="none" stroke="#324059" stroke-width="7"/><circle cx="40" cy="40" r="33" fill="none" stroke="#9ba7ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(p*2.073)+' 207.3" opacity="'+(p?1:0)+'"/></svg><strong>'+p+'%</strong></div>'}
 function heroArt(){return '<svg class="hero-art" viewBox="0 0 310 280" aria-hidden="true"><defs><linearGradient id="shieldG" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#9096ff" stop-opacity=".8"/><stop offset="1" stop-color="#4a4caa" stop-opacity=".65"/></linearGradient></defs><circle cx="166" cy="140" r="104" fill="#7b83ec" opacity=".08"/><circle cx="166" cy="140" r="99" stroke="#929bff" stroke-opacity=".25" fill="none" stroke-dasharray="4 7"/><circle cx="166" cy="140" r="78" stroke="#a0a8ff" stroke-opacity=".22" fill="none"/><path d="M166 61 228 89v48c0 40-34 69-62 83-28-14-62-43-62-83V89Z" fill="url(#shieldG)" stroke="#b6c0ff" stroke-width="2.2"/><path d="M166 79 212 100v37c0 28-21 51-46 64-25-13-46-36-46-64v-37Z" fill="#3b4078" fill-opacity=".7" stroke="#c1c9ff" stroke-opacity=".25"/><path d="m141 140 18 19 34-37" fill="none" stroke="#e4ebff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g fill="#c4cdff"><circle cx="94" cy="72" r="3"/><circle cx="260" cy="148" r="3"/><circle cx="135" cy="244" r="3"/></g><g stroke="#8e9aff" stroke-opacity=".45" fill="none"><path d="M53 117h34m-17-17v34M249 87h18m-9-9v18M235 222h21m-10-10v20"/><path d="M52 193h33l16-16m132-108 13-17h25"/></g></svg>'}
 function courseCard(path){let n=lessonCount(path),t=lessonsOf(path).length;return '<article class="card course-card"><div class="row spread"><div class="row"><span class="course-icon '+(path==="Python"?"python":"")+'">'+icon(path==="Python"?"code":"shield","lg")+'</span><div><h3>'+path+'</h3><span class="small">'+t+' guided lessons</span></div></div>'+badge(n===t?"Completed":"Beginner friendly",n===t?"green":"")+'</div><p>'+(path==="Python"?"Write your first program, build logic, and practise in the coding studio.":"Understand digital systems, safe accounts, networks, risks and defensive security.")+'</p><div><div class="progress-info"><span>'+n+' of '+t+' complete</span><span>'+Math.round(n/t*100)+'%</span></div>'+bar(n,t,path==="Python")+'</div><div class="row spread">'+b(n?"Continue course":"Start course","start-path","arrow","secondary",'data-path="'+path+'"')+b("Curriculum","course","chevron","text",'data-path="'+path+'"')+'</div></article>'}
+const privacyCase="A public support ticket";
+const noteDrafts=new Map();
+const pythonTasks={"py-start":"hello","py-variables":"variables","py-conditions":"decisions",
+ "py-lists":"lists","py-loops":"loops","py-dict":"dict","py-project":"count"};
+const studioExamples=new Set(["py-start","py-variables","py-input","py-conditions","py-loops"]);
+function openingCase(){
+ return `<section class="hero case-intro">
+ <svg aria-hidden="true" class="hero-art" viewBox="0 0 320 320" fill="none">
+ <g transform="rotate(10 155 162)">
+ <path d="M46 80h186v204H46z" fill="#2c6271" stroke="#369292" stroke-width="2"/>
+ <rect x="64" y="48" width="184" height="216" rx="12" fill="#cff6de"/>
+ <g stroke="#235163" stroke-width="9" stroke-linecap="round"><path d="M94 85h68M94 109h118M94 153h106M94 179h77M94 221h105"/></g>
+ <path d="M83 140h137v25H83zM83 207h143v25H83z" fill="#ffb247" opacity=".84"/>
+ </g><g class="loupe" stroke-linecap="round"><path d="M226 206l51 58" stroke="#ffb14c" stroke-width="22"/>
+ <circle cx="191" cy="166" r="58" fill="#134759" fill-opacity=".82" stroke="#fff3c9" stroke-width="10"/>
+ <text x="191" y="184" fill="#fff3c9" font-size="59" font-weight="bold" text-anchor="middle">?</text></g></svg>
+ <div class="hero-content"><span class="badge">CASE 01 &nbsp; / &nbsp; PRIVACY</span>
+ <h2>Would you post this?</h2><p>Jay’s calendar keeps freezing. Before he posts a bug report, can you spot what he should keep private?</p>
+ <div class="hero-footer">${b("Review the ticket","open-case","case","primary",'data-id="'+privacyCase+'"')}${b("Start the course","start-path","learn","ghost",'data-path="Cybersecurity"')}</div>
+ </div></section>`;
+}
 function home(){const path=state.path||"Cybersecurity",next=lessonBy(state.resume[path]),n=totalLessons(),cas=totalCases(),tasks=totalStudio();const featured=next||lessonBy(state.resume[path==="Python"?"Cybersecurity":"Python"]);const p=featured?.path||path;
-  return pane(heading(state.onboarded?"Welcome back to AEGIS":"Your journey starts here.","Build cybersecurity and Python skills at your own pace. No prior experience needed.",b("Choose learning path","choose-path","learn","ghost"))+
-  '<div class="dashboard-grid"><section class="hero">'+heroArt()+'<div class="hero-content">'+badge(state.onboarded?"Your next lesson":"Recommended starting point","violet")+'<h2>'+esc(featured?featured.title:"Keep practising")+'</h2><p>'+esc(featured?(state.onboarded?"Continue your "+p+" journey with a guided explanation, example and knowledge check.":p==="Python"?"Take your first steps: learn to read and write simple programs.":"Explore how digital systems are protected and why security matters."):"Review the lessons you completed or explore a fictional investigation.")+'</p><div class="hero-footer">'+(featured?b(state.onboarded?"Continue learning":"Begin your journey","start-path","arrow","primary",'data-path="'+p+'"'):pageButton("Open investigations","cases","arrow","primary"))+'<small>Self-paced · offline lessons</small></div></div></section>'+
+  const intro=!state.onboarded&&!completed(privacyCase)&&!n;
+  return pane(heading(intro?"Your first investigation":state.onboarded?"Welcome back to AEGIS":"Your journey starts here.","Build cybersecurity and Python skills at your own pace. No prior experience needed.",b("Choose learning path","choose-path","learn","ghost"))+
+  '<div class="dashboard-grid">'+(intro?openingCase():'<section class="hero">'+heroArt()+'<div class="hero-content">'+badge(state.onboarded?"Your next lesson":"Recommended starting point","violet")+'<h2>'+esc(featured?featured.title:"Keep practising")+'</h2><p>'+esc(featured?(state.onboarded?"Continue your "+p+" journey with a guided explanation, example and knowledge check.":p==="Python"?"Take your first steps: learn to read and write simple programs.":"Explore how digital systems are protected and why security matters."):"Review the lessons you completed or explore a fictional investigation.")+'</p><div class="hero-footer">'+(featured?b(state.onboarded?"Continue learning":"Begin your journey","start-path","arrow","primary",'data-path="'+p+'"'):pageButton("Open investigations","cases","arrow","primary"))+'<small>Self-paced · offline lessons</small></div></div></section>')+
   '<section class="card journey"><div class="row spread"><h2>Your progress</h2>'+icon("progress","sm")+'</div><div class="ring-group">'+ring(n,catalog.lessons.length)+'<div><h3>'+n+' / '+catalog.lessons.length+' lessons</h3><p class="small">Across both learning paths</p></div></div><div class="stat-list"><div class="mini-stat"><strong>'+tasks+'</strong><small>Python challenges</small></div><div class="mini-stat"><strong>'+cas+'</strong><small>Practice cases</small></div></div>'+pageButton("View learning progress","progress","arrow","ghost")+'</section></div>'+
   '<div class="section-head"><div><h2>Learning paths</h2><p>Start with the basics. Explore the curriculum at any time.</p></div></div><div class="course-grid">'+courseCard("Cybersecurity")+courseCard("Python")+'</div>'+
   '<div class="section-head"><h2>Put knowledge into practice</h2></div><div class="tool-grid">'+[["studio","code","Python Studio","Write and check small programs."],["network","network","Network lab","Follow a simulated web request."],["cases","case","Investigations","Review fictional evidence."],["mentor","mentor","AI Mentor","Get help with a concept."]].map(([p,i,t,d])=>'<button class="card tool-card" data-page="'+p+'"><span class="tool-icon">'+icon(i)+'</span><span class="arrow-link">'+icon("up","sm")+'</span><h3>'+t+'</h3><p>'+d+'</p></button>').join("")+'</div>');
@@ -105,14 +127,19 @@ function lessonInteract(l){
  if(l.id==="cy-phish"){title="Read the fictional message carefully";subtitle="Check warning signs without interacting with suspicious content.";items=[["Sender","The sender name can look familiar while the address is unexpected. Verify independently."],["Request","A request for a private recovery code is a strong reason to pause."],["Urgency","Pressure to act immediately is another reason to check through a known official channel."]]}
  if(l.id==="cy-click"){title="Two different kinds of deception";subtitle="Compare defining features, not how the attacks are built.";items=[["Phishing","A deceptive communication or site impersonates a trusted party to lure an unsafe action."],["Clickjacking","A misleading interface results in an action different from the one intended."],["Defense","Verify incoming requests independently; application owners should review appropriate interface and frame protections."]]}
  if(l.id==="cy-network"){return '<section class="card interactive" id="explore"><div class="row spread"><div><h2>Follow a web request</h2><p>Explore the relationship between your device, DNS, a router and a server in a fictional simulation.</p></div>'+icon("network","lg")+'</div><div class="example-text">Your device  →  DNS lookup  →  protected connection  →  web server</div>'+pageButton("Open network simulator","network","network","primary")+'</section>'}
- if(l.path==="Python"){return '<section class="card interactive" id="explore"><h2>Practise the idea</h2><p>Read the worked code below and predict the result. Then try a guided coding challenge in the limited, local learning console.</p><div class="example-code">'+esc(g.example)+'</div>'+pageButton("Open Python Studio","studio","code","secondary")+'</section>'}
+ if(l.path==="Python"){
+   const task=pythonTasks[l.id], supported=studioExamples.has(l.id);
+   const text=supported?"Predict the result of the worked example below. You can try it in the Studio console.":"Reading example · The worked example below uses features outside the beginner console. Predict its result, then check the walkthrough.";
+   return '<section class="card interactive" id="explore"><h2>Practise the idea</h2><p>'+esc(text)+'</p>'+
+     (task?b("Practise · "+studioBy(task).title,"studio-task","code","secondary",'data-id="'+task+'"'):b("See worked example","jump","arrow","secondary",'data-target="example"'))+'</section>';
+ }
  const vault=l.id==="cy-cia"?'<svg class="diagram-vault" viewBox="0 0 360 180" aria-label="Three principles protect a digital vault"><path d="M180 24 62 150h236Z" fill="#727ce912" stroke="#94a8e2" stroke-opacity=".5" stroke-width="1.7"/><g><circle class="orb active" data-orb="0" cx="180" cy="29" r="22" fill="#6b72d6" stroke="#b3beff"/><text x="180" y="35" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">C</text><circle class="orb" data-orb="1" cx="62" cy="150" r="22" fill="#237d9f" stroke="#a5e7ff"/><text x="62" y="156" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">I</text><circle class="orb" data-orb="2" cx="298" cy="150" r="22" fill="#258f78" stroke="#b0f2d9"/><text x="298" y="156" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">A</text></g><rect x="147" y="80" width="66" height="54" rx="10" fill="#263b56" stroke="#b7c7f5"/><rect x="154" y="87" width="52" height="40" rx="6" fill="#172a42" stroke="#687ca5"/><circle cx="180" cy="107" r="12" fill="#344b6d" stroke="#c2d3f6"/><path d="M180 98v18m-9-9h18" stroke="#c2d3f6" stroke-width="2"/></svg>':'';
  return '<section class="card interactive" id="explore"><div class="row spread"><div><h2>'+esc(title)+'</h2><p>'+esc(subtitle)+'</p></div>'+icon("light","lg")+'</div>'+vault+'<div class="interactive-tabs" role="group" aria-label="Explore concepts">'+items.map(([t,d],i)=>'<button class="choice-chip '+(i===0?"active":"")+'" data-action="interactive" data-index="'+i+'" data-title="'+esc(t)+'" data-body="'+esc(d)+'" aria-pressed="'+(i===0)+'">'+esc(t)+'</button>').join("")+'</div><div class="interaction-body" id="interaction-body" aria-live="polite"><h3>'+esc(items[0][0])+'</h3><p>'+esc(items[0][1])+'</p></div></section>';
 }
 function quizBox(kind,id,question,options){
  return '<section class="card" id="knowledge"><div class="row spread"><h2>Knowledge check</h2>'+((kind==="lesson"?completed("academy:"+id):completed(id))?badge("Previously passed","green"):"")+'</div><p>'+esc(question)+'</p><div class="quiz-options">'+options.map((o,i)=>'<button class="option" data-action="answer" data-kind="'+kind+'" data-id="'+esc(id)+'" data-choice="'+i+'"><span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(o)+'</span></button>').join("")+'</div><div id="quiz-feedback" aria-live="polite"></div></section>';
 }
-function noteText(id){return state.notes.find(n=>n.id===id)?.text||""}
+function noteText(id){if(noteDrafts.has(id))return noteDrafts.get(id);return state.notes.find(n=>n.id===id)?.text||""}
 function lessonPage(){let l=lessonBy(lessonId);if(!l)return academyPage();let g=l.guide,ls=lessonsOf(l.path),idx=ls.indexOf(l),next=ls[idx+1],done=completed("academy:"+l.id);
  return pane('<div class="row spread" style="margin-bottom:16px">'+b("Back to curriculum","course","back","ghost",'data-path="'+l.path+'"')+badge(l.level+" · "+(idx+1)+" of "+ls.length,"violet")+'</div>'+heading(l.title,g.objective,done?badge("Completed","green"):badge("In progress","sky"))+
  '<div class="lesson-layout"><article class="lesson-article"><section class="card" id="learn"><div class="row spread"><h2>Understand the concept</h2>'+icon("book")+'</div>'+g.concepts.map(([t,d])=>'<div class="concept"><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p></div>').join("")+'</section>'+lessonInteract(l)+
@@ -128,10 +155,19 @@ async function openLesson(id){const l=lessonBy(id);if(!l)throw Error("Lesson not
 async function startPath(path){closeModal();state=await api("preferences",{path});coursePath=path;const id=state.resume[path];if(id)await openLesson(id);else go("academy")}
 async function answer(el){
  if(quizBusy||el.disabled)return;quizBusy=true;const group=el.closest(".quiz-options"),opts=$$(".option",group),quiz=el.closest("#knowledge"),epoch=renderEpoch;opts.forEach(x=>x.disabled=true);
- try{const r=await api("answer",{id:el.dataset.id,kind:el.dataset.kind,choice:Number(el.dataset.choice)});state=r.state;
+ try{const r=await api("answer",{id:el.dataset.id,kind:el.dataset.kind,choice:Number(el.dataset.choice),marks:$$(".evidence-row").flatMap((row,i)=>row.classList.contains("marked")?[i]:[])});state=r.state;
  if(!quiz.isConnected||epoch!==renderEpoch)return;
+ opts.forEach(x=>x.classList.remove("wrong","correct"));
  el.classList.add(r.correct?"correct":"wrong");const feedback=$("#quiz-feedback",quiz);feedback.innerHTML='<div class="feedback '+(r.correct?"success":"")+'"><strong>'+ (r.correct?"Correct — progress saved!":"Try again")+'</strong>'+esc(r.feedback)+'</div>';
- if(r.correct){if($("#next-lesson"))$("#next-lesson").disabled=false;if($("#case-return"))$("#case-return").hidden=false;}
+ if(r.correct){
+   if(el.dataset.kind==="lesson"){
+     const l=lessonBy(el.dataset.id), count=lessonCount(l.path), total=lessonsOf(l.path).length;
+     $(".page-heading .badge").outerHTML=badge("Completed","green");
+     $(".lesson-aside .progress + p").textContent=count+" of "+total+" lessons passed";
+     $(".lesson-aside .progress").outerHTML=bar(count,total,l.path==="Python");
+   }
+   if(el.dataset.id===privacyCase)$$(".evidence-row").forEach(x=>x.disabled=true);
+   if($("#next-lesson"))$("#next-lesson").disabled=false;if($("#case-return"))$("#case-return").hidden=false;}
  else opts.forEach(x=>x.disabled=false);
  }catch(e){opts.forEach(x=>x.disabled=false);toast(e.message,true)}finally{quizBusy=false}
 }
@@ -142,10 +178,10 @@ function casePage(){const categories=["All","Unfinished","Completed","Foundation
  '<div class="card row spread wrap"><div><h3>'+totalCases()+' of '+catalog.cases.length+' activities passed</h3><p class="small">All evidence is synthetic; no live targets or tools.</p></div><div class="grow" style="min-width:130px;max-width:260px">'+bar(totalCases(),catalog.cases.length,true)+'</div></div><div class="section-head"><div class="tabs">'+categories.map(c=>'<button class="'+(caseFilter===c?"active":"")+'" data-action="case-filter" data-filter="'+c+'">'+c+'</button>').join("")+'</div></div>'+
  '<div class="case-grid">'+(filtered.length?filtered.map(c=>'<article class="card case-card"><div class="row spread">'+badge(c.area,"violet")+(completed(c.id)?badge("Passed","green"):badge("Ready"))+'</div><h3>'+esc(c.title)+'</h3><p>'+esc(c.body).slice(0,230)+'</p>'+b(completed(c.id)?"Review activity":"Start activity","open-case","arrow","secondary",'data-id="'+esc(c.id)+'"')+'</article>').join(""):'<div class="card empty">'+icon("case","lg")+'<h3>No activities in this filter</h3><p>Try All to view every case, or complete a new activity.</p>'+b("Show all","case-filter","","secondary",'data-filter="All"')+'</div>')+'</div>');
 }
-function investigation(){const c=caseBy(caseId);if(!c)return casePage();return pane('<div style="margin-bottom:15px">'+b("Back to investigations","open-cases","back","ghost")+'</div>'+heading(c.title,c.body,badge(c.area,"violet"))+
- '<div class="case-body"><section class="card"><h2>'+(c.evidence?"Evidence board":"Review the concept")+'</h2><p class="small" style="margin-top:6px">'+(c.evidence?"Select lines to highlight observations that matter. These are fictional records.":"Use the concept from the Academy to reason through the question.")+'</p>'+
+function investigation(){const c=caseBy(caseId);if(!c)return casePage();return pane('<div style="margin-bottom:15px">'+b("Back to investigations","open-cases","back","ghost")+'</div>'+heading(c.title,c.id===privacyCase?"Jay wants to post this fictional bug report. Help him protect his privacy.":c.body,badge(c.area,"violet"))+
+ '<div class="case-body"><section class="card"><h2>'+(c.evidence?"Evidence board":"Review the concept")+'</h2><p class="small" style="margin-top:6px">'+(c.id===privacyCase?"1. Mark each line Jay should remove. Then choose what he can share.":c.evidence?"Select lines to highlight observations that matter. These are fictional records.":"Use the concept from the Academy to reason through the question.")+'</p>'+
  (c.evidence?'<div class="evidence">'+c.evidence.split("\n").map(line=>'<button class="evidence-row" data-action="mark" aria-pressed="false">'+esc(line)+'</button>').join("")+'</div>':'<div class="example-text">'+esc(c.body)+'</div>')+
- (c.hint?'<details class="disclosure"><summary>Need a hint?</summary><p>'+esc(c.hint)+'</p></details>':'')+'<h3 style="margin:18px 0 8px">Investigation notes</h3><textarea id="case-note" aria-label="Investigation notes" maxlength="6000" placeholder="Record facts and uncertainties…">'+esc(noteText(c.id))+'</textarea><div class="note-actions">'+b("Save note","save-note","check","secondary",'data-id="'+esc(c.id)+'" data-input="case-note"')+'</div></section><div>'+quizBox("case",c.id,c.question,c.options)+'<div style="margin-top:13px" id="case-return" '+(completed(c.id)?"":"hidden")+'>'+b("Explore another case","open-cases","arrow","primary")+'</div></div></div>');
+ (c.hint?'<details class="disclosure"><summary>Need a hint?</summary><p>'+esc(c.hint)+'</p></details>':'')+'<h3 style="margin:18px 0 8px">Investigation notes</h3><textarea id="case-note" aria-label="Investigation notes" maxlength="6000" placeholder="Record facts and uncertainties…">'+esc(noteText(c.id))+'</textarea><div class="note-actions">'+b("Save note","save-note","check","secondary",'data-id="'+esc(c.id)+'" data-input="case-note"')+'</div></section><div>'+quizBox("case",c.id,c.id===privacyCase?"2. "+c.question:c.question,c.options)+'<div style="margin-top:13px" id="case-return" '+(completed(c.id)?"":"hidden")+'>'+(c.id===privacyCase?b("Next case · The shared folder","open-case","arrow","primary",'data-id="The shared folder"'):b("Explore another case","open-cases","arrow","primary"))+'</div></div></div>');
 }
 function studioPage(){const c=studioBy(studioId)||catalog.studio[0];return pane(heading("Python Studio","Write small programs, predict their behavior, and check the output in a bounded beginner console.",badge(totalStudio()+" / "+catalog.studio.length+" challenges","green"))+
  '<div class="studio-shell"><div class="card pad-sm studio-list"><h3 style="padding:4px 7px">Challenges</h3>'+catalog.studio.map((s,i)=>'<button class="'+(s.id===studioId?"active":"")+'" data-action="studio-task" data-id="'+s.id+'"><span class="node-num">'+(completed("studio:"+s.id)?icon("check","sm"):i+1)+'</span><span>'+esc(s.title)+'</span></button>').join("")+'</div><div class="studio-main">'+
@@ -163,6 +199,10 @@ async function runStudio(check){const e=$("#editor");if(!e)return;let code=e.val
  try{const r=await api("studio",{id,code,check});if(r.state)state=r.state;if(page!=="studio"||studioId!==id)return;
  op.className="output-pane"+(r.ok?"":" error");op.textContent=(r.output||"")+(r.error?(r.output?"\n":"")+r.error:"")||"(No output)";
  if(check)fb.innerHTML='<div class="feedback '+(r.passed?"success":"")+'"><strong>'+ (r.passed?"Challenge passed!":"Not quite yet")+'</strong>'+esc(r.passed?"Your output matches the exercise. Progress saved.":"Review the task and hint, then edit and try again.")+'</div>';
+ if(check&&r.state){
+   $(".page-heading .badge").outerHTML=badge(totalStudio()+" / "+catalog.studio.length+" challenges","green");
+   if(r.passed)$(".studio-list .active .node-num").innerHTML=icon("check","sm");
+ }
  if($("#draft-status"))$("#draft-status").textContent="Draft saved";
  }catch(err){op.textContent=err.message;op.className="output-pane error"}finally{controls.forEach(b=>b.disabled=false)}
 }
@@ -258,7 +298,7 @@ async function sendChat(){if(chatBusy){chatAbort?.abort();return}let field=$("#c
  }finally{if(messages[replyIndex])messages[replyIndex].pending=false;chatBusy=false;chatAbort=null;try{state=await api("state")}catch{};refreshChatDOM()}
 }
 function searchModal(){modal('<div class="row spread"><h2>Search AEGIS</h2><button class="icon-button" data-action="close-modal" aria-label="Close">'+icon("close")+'</button></div><input id="global-search" class="input" aria-label="Search workspace" placeholder="Search lessons, practice cases, or tools…" autocomplete="off"><div class="search-results" id="global-results"></div>');globalResults("");$("#global-search").focus()}
-function globalResults(q){let query=q.trim().toLowerCase(),items=[...Object.entries(navNames).map(([id,title])=>({title,kind:"Workspace",page:id})),...catalog.lessons.map(l=>({title:l.title,kind:l.path,id:l.id,action:"open-lesson"})),...catalog.cases.map(c=>({title:c.title,kind:c.area,id:c.id,action:"open-case"}))].filter(x=>(x.title+" "+x.kind).toLowerCase().includes(query)).slice(0,15);
+function globalResults(q){let query=q.trim().toLowerCase(),items=[...Object.entries(navNames).map(([id,title])=>({title,kind:"Workspace",page:id})),...catalog.lessons.map(l=>({title:l.title,kind:l.path,id:l.id,action:"open-lesson"})),...catalog.cases.map(c=>({title:c.title,kind:c.area,id:c.id,action:"open-case"}))].filter(x=>(x.title+" "+x.kind+(x.id===privacyCase?" mirror setup jay photo house number reflection":"")).toLowerCase().includes(query)).slice(0,15);
  $("#global-results").innerHTML=items.length?items.map(x=>'<button class="search-result" '+(x.page?'data-page="'+x.page+'"':'data-action="'+x.action+'" data-id="'+esc(x.id)+'"')+'>'+icon("search","sm")+'<div><strong>'+esc(x.title)+'</strong><div class="small">'+esc(x.kind)+'</div></div></button>').join(""):'<p class="small">No results found.</p>'
 }
 const views={home,academy:academyPage,lesson:lessonPage,cases:casePage,case:investigation,studio:studioPage,network:networkPage,library:libraryPage,notebook:notebookPage,progress:progressPage,mentor:chatPage};
@@ -277,8 +317,8 @@ async function onClick(e){
  case "jump":document.getElementById(d.target)?.scrollIntoView({behavior:"smooth",block:"start"});break;
  case "interactive":interact(el);break;
  case "answer":await answer(el);break;
- case "save-note":{const input=document.getElementById(d.input);if(input){state=await api("note",{id:d.id,text:input.value});toast("Note saved locally.")}break}
- case "return-lesson":{const r=lessonReturn;if(r){await openLesson(r.id);main.scrollTop=r.scroll;const note=$("#lesson-note");if(note)note.value=r.note;lessonReturn=null}break}
+ case "save-note":{const input=document.getElementById(d.input);if(input){const text=input.value;state=await api("note",{id:d.id,text});if(noteDrafts.get(d.id)===text)noteDrafts.delete(d.id);toast("Note saved locally.")}break}
+ case "return-lesson":{const r=lessonReturn;if(r){await openLesson(r.id);main.scrollTop=r.scroll;lessonReturn=null}break}
  case "copy-code":{const code=el.closest(".reply-code")?.querySelector("pre")?.textContent||"";await navigator.clipboard.writeText(code);toast("Code copied.");break}
  case "warm-model":{if(!selectedModel){toast("Select a local model first.");break}el.disabled=true;toast("Loading model into memory…");try{await api("warm",{model:selectedModel});toast("Local model warmed up.")}finally{el.disabled=false}break}
  case "ask-lesson":if(chatBusy){toast("The mentor is currently generating a reply.");go("mentor");break}lessonReturn={id:d.id,scroll:main.scrollTop,note:$("#lesson-note")?.value||""};chatId=null;messages=[];contextLesson=d.id;mode=lessonBy(d.id)?.path==="Python"?"Python tutor":"Security coach";chatDraft="Help me understand "+lessonBy(d.id)?.title+" in simpler terms.";go("mentor");$("#chat-input")?.focus();break;
@@ -309,13 +349,18 @@ async function onClick(e){
  case "suggest":chatDraft=d.text;$("#chat-input").value=d.text;$("#chat-input").focus();break;
  case "menu":$("#sidebar").classList.toggle("open");break;
  case "search":searchModal();break;
- case "quit":modal('<h2>Quit AEGIS?</h2><p>Saved progress and notes remain on your device. The local service will stop.</p><div class="row wrap" style="margin-top:15px">'+b("Stay here","close-modal","","ghost")+b("Quit AEGIS","confirm-quit","quit","danger")+'</div>');break;
+ case "quit":modal('<h2>Quit AEGIS?</h2><p>Saved progress and notes remain on your device. Unsaved edits will be lost. The local service will stop.</p><div class="row wrap" style="margin-top:15px">'+b("Stay here","close-modal","","ghost")+b("Quit AEGIS","confirm-quit","quit","danger")+'</div>');break;
  case "confirm-quit":if(page==="studio")await saveDraft(true);chatAbort?.abort();await api("quit",{});token="";try{sessionStorage.removeItem("aegis-session")}catch{}closeModal();main.innerHTML=pane('<div class="card empty">'+icon("check","lg")+'<h2>AEGIS is closed</h2><p>You can close this window. Launch run-aegis.bat to return.</p></div>');break;
  }
  }catch(err){toast(err.message,true)}
 }
 document.addEventListener("click",onClick);
-document.addEventListener("input",e=>{if(e.target.id==="editor"){e.target.dataset.touched="1";lines();$("#draft-status").textContent="Unsaved draft";clearTimeout(draftTimer);draftTimer=setTimeout(()=>saveDraft(true),750)}else if(e.target.id==="library-search")$("#reference-grid").innerHTML=refCards(e.target.value);else if(e.target.id==="global-search")globalResults(e.target.value);else if(e.target.id==="chat-input")chatDraft=e.target.value});
+document.addEventListener("input",e=>{
+ if(["lesson-note","case-note","notebook-text"].includes(e.target.id)){
+   const save=main.querySelector('[data-action="save-note"]');
+   if(save)noteDrafts.set(save.dataset.id,e.target.value);
+ }
+ if(e.target.id==="editor"){e.target.dataset.touched="1";lines();$("#draft-status").textContent="Unsaved draft";clearTimeout(draftTimer);draftTimer=setTimeout(()=>saveDraft(true),750)}else if(e.target.id==="library-search")$("#reference-grid").innerHTML=refCards(e.target.value);else if(e.target.id==="global-search")globalResults(e.target.value);else if(e.target.id==="chat-input")chatDraft=e.target.value});
 document.addEventListener("scroll",e=>{if(e.target.id==="editor")lines()},true);
 document.addEventListener("change",e=>{if(e.target.id==="model-select"){selectedModel=e.target.value;api("model",{model:selectedModel}).then(()=>{state.model=selectedModel}).catch(err=>toast(err.message,true))}else if(e.target.id==="mentor-mode")mode=e.target.value});
 document.addEventListener("submit",e=>{if(e.target.id==="chat-form"){e.preventDefault();sendChat()}});

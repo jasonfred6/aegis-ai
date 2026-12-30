@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0-preview.1
+
+- Added one-use browser launch, local service limits, clearer data controls and a privacy guide.
+- Featured a privacy investigation with clue-specific feedback for new learners.
+- Fixed narrow windows, lesson progress feedback, offline starter questions and in-tab note drafts.
+- Connected seven lessons to matching Studio activities and checked loop use in the loop activity.
+
 ## 2.0.0
 
 - Promote RC2 after the maintainer reported passing six local acceptance checks.

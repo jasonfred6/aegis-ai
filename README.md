@@ -1,6 +1,10 @@
 # AEGIS AI — Learning Studio
 
-**2.0 (v2.0.0) · local-first defensive cybersecurity and Python education**
+**2.1 preview 1 · local-first defensive cybersecurity and Python education**
+
+For an isolated Windows preview, extract everything and run **try-preview.bat** with Python 3.11 or newer installed. Its separate database lives at `%LOCALAPPDATA%\AEGIS AI Preview\preview.sqlite3`. The ordinary launcher and installer still use your regular workspace. This preview has not been released on GitHub.
+
+Start with Jay’s privacy ticket or choose the course. Only the featured ticket currently grades the evidence you select. Python reading examples may require full Python. Studio checks output and the loop exercise also requires at least one loop iteration. Neither proves mastery.
 
 AEGIS is a guided learning workspace for someone starting from zero. It combines
 structured explanations, hands-on simulated practice, beginner coding challenges,
@@ -18,7 +22,7 @@ reference library work without downloading a model.
    The application deliberately uses the same database and can read earlier progress,
    conversations and notes. Alternatively, use the separate test database command below.
 4. Double-click **install-aegis.bat** for an optional per-user Windows installation and Start menu shortcut. No administrator access is needed. Alternatively, double-click **run-aegis.bat** to use the portable source folder directly. AEGIS launches in an Edge app window (or opens your default browser when Edge is not found). Keep its terminal window open. Python must already be installed; this is a script-based setup, not a signed EXE installer.
-5. Choose **Begin your journey** or start the Python path. Use **Quit AEGIS** in
+5. Choose **Review the ticket**, **Start the course** or the Python path. Use **Quit AEGIS** in
    the sidebar when finished (or Ctrl+C in the terminal).
 
 If you prefer PowerShell, open it in the extracted folder and run:
